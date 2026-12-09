@@ -1,7 +1,10 @@
-# South Sudan Humanitarian Response dashboard review
+# South Sudan Humanitarian Response dashboard
 
-This static review build uses fictional figures and organization names with public South Sudan county boundaries. Reviewers can use the dashboard filters, maps, and charts. Reporting and reconciliation for operational decisions use the connected dashboard.
+This public review copy presents a dated snapshot of aggregated ActivityInfo figures and official FTS funding estimates. The Cash page uses Cash Working Group reference aggregates. Check the dashboard header for the snapshot date and Data sources for the retrieval times. Open reporting months are preliminary.
 
-To preview locally, serve this directory with `python3 -m http.server` and open `http://127.0.0.1:8000/`. GitHub Pages can serve the same files from the repository root.
+GitHub Pages serves the dashboard as a read-only site. Publishing a new reviewed snapshot updates the site. The connected dashboard retains access to the reporting forms, partner names, activities, donor detail and internal reconciliation.
 
-Boundary data comes from [South Sudan COD-AB](https://data.humdata.org/dataset/cod-ab-ssd). Symbols are from the [OCHA Humanitarian Icons](https://github.com/UN-OCHA/humanitarian-icons-2026-BDU) and [Bootstrap Icons](https://github.com/twbs/icons) collections.
+- [Published dashboard](https://waksanjeewa.github.io/south-sudan-response-dashboard/)
+- [South Sudan COD-AB boundaries](https://data.humdata.org/dataset/cod-ab-ssd)
+- [OCHA Humanitarian Icons](https://github.com/UN-OCHA/humanitarian-icons-2026-BDU)
+- [Bootstrap Icons](https://github.com/twbs/icons)

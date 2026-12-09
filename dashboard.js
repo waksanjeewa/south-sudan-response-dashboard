@@ -324,7 +324,7 @@ function scopeFilters({partnersPage=false, organizationOptions=[], range=null, c
       select("period","Reporting period",monthOptions)}
     ${facet("state","State","All states",stateOptions,"states")}
     ${facet("county","County","All counties",options,"counties")}
-    ${partnersPage ? facet("organization","Organization","All organizations",organizationOptions,"organizations") : ""}
+    ${partnersPage && !connection.publicAggregates ? facet("organization","Organization","All organizations",organizationOptions,"organizations") : ""}
     ${partnersPage ? facet("role","Partner role","All roles",["Reporting","Project lead","Implementing"].map(r=>option(r,r)),"roles") : ""}
     ${button("Reset","reset")}
   </div>`;
@@ -474,7 +474,7 @@ function reportingCard() {
      <div class="meta-footer"><a href="#/sources">Live source coverage</a><a href="${methodUrl(filters.year,filters.period)}">Calculation methodology</a></div>`);
 }
 function coverageMessage(period, cluster) {
-  if (review) return "";
+  if (review && !connection.publicAggregates) return "";
   const result = calculations.get(Math.floor(period/100));
   const available = result?.coverage[period] || [];
   const status = liveStatus(period);
@@ -667,7 +667,7 @@ function renderReach(page, cluster = "") {
   const coverageNotice = message ? `<p class="notice reach-notice"><span>${escape(message)}</span><a href="${methodUrl(filters.year,filters.period,cluster||"")}">How it is calculated</a></p>` : "";
   const ageChart=page ? `<div class="age-sex">${barRows(demo)}</div>` : populationPyramid(demo);
   const ageCard=card(`Age and sex · ${area}`,scoped.length ? ageChart : '<p class="empty">No reach estimate for this selection.</p>');
-  const namesAction=`<div class="meta-footer">${button("View agency names","county-partners","",cluster)}<span>${partnerPeriod?`3W view · ${titleMonth(partnerPeriod)}`:"No compatible live 3W records"}</span></div>`;
+  const namesAction=`<div class="meta-footer">${button("View partner presence","county-partners","",cluster)}<span>${partnerPeriod?`3W view · ${titleMonth(partnerPeriod)}`:"No compatible live 3W records"}</span></div>`;
   const clusterTotals = new Map(clusterMetrics().map(item=>[item.name,item.total]));
   const clusterBreakdown=card("Reach by cluster",barRows([...clusterTotals].filter(([name])=>matches(active,name))),
     "People may be reached by more than one cluster.",'<a class="button small" href="#/clusters">View clusters</a>');
@@ -907,6 +907,7 @@ function renderPartnerClusterMaps(rows, clusters, periodLabel) {
 }
 
 function renderPartners(forcedCluster = "") {
+  if (connection.publicAggregates) filters.tab = "matrix";
   const showClusterMaps=!forcedCluster && route().detail==="maps";
   const clusters = forcedCluster ? [forcedCluster] : filters.cluster;
   const sourceRows = partners();
@@ -936,7 +937,7 @@ function renderPartners(forcedCluster = "") {
   const sourceNote = filters.year===2026 ? "South Sudan 5W and the HPC County Module supply partner records. Each cluster and location uses one reporting stream per month. Cross-module organization identities are provisional." :
     coverage;
   const countyCounts=partnerCountyCounts(all);
-  const agencySearch=`<label class="field partner-search"><span>Agency search</span><input type="search" class="control" data-filter="agency" value="${escape(filters.agency)}" placeholder="Search agency name"></label>`;
+  const agencySearch=connection.publicAggregates ? "" : `<label class="field partner-search"><span>Agency search</span><input type="search" class="control" data-filter="agency" value="${escape(filters.agency)}" placeholder="Search agency name"></label>`;
   const views=forcedCluster ? clusterLinks(forcedCluster) : `<nav class="partner-view-tabs" aria-label="3W views">
     <a class="button small" href="#/partners"${showClusterMaps?"":' aria-current="page"'}>Summary</a>
     <a class="button small" href="#/partners/maps"${showClusterMaps?' aria-current="page"':""}>Cluster maps</a>
@@ -998,13 +999,13 @@ function renderPartners(forcedCluster = "") {
   main.innerHTML = header +
     partnerActivityChart(points,cumulative || Boolean(range),range?.start) +
     `<div class="full grid partner-coverage">${mapCard({presence:true,period:selected,periodLabel:aggregate})}${partnerTypeChart(orgs,aggregate)}</div>` +
-    `<div class="full partner-directory">${card("Agency directory",
+    `<div class="full partner-directory">${card(connection.publicAggregates ? "Organizations by county and cluster" : "Agency directory",
        `${agencySearch}
-       <div class="full">${tabs([["names","Agency names"],["activities","Reported activities"],["matrix","County × cluster"]],filters.tab,"partner-tab")}</div>${detail}
-       <div class="meta-footer"><span>${fmt(named.length)} named organizations${orgs.length>named.length?` · ${fmt(orgs.length-named.length)} identities need review`:""}</span><a href="#/sources">Live sources and coverage</a></div>`,
+       ${connection.publicAggregates ? "" : `<div class="full">${tabs([["names","Agency names"],["activities","Reported activities"],["matrix","County × cluster"]],filters.tab,"partner-tab")}</div>`}${detail}
+       <div class="meta-footer"><span>${connection.publicAggregates ? `${fmt(orgs.length)} distinct organizations` : `${fmt(named.length)} named organizations${orgs.length>named.length?` · ${fmt(orgs.length-named.length)} identities need review`:""}`}</span><a href="#/sources">Live sources and coverage</a></div>`,
        "Reporting and implementing partners in this review dataset.",
        `<div class="partner-directory-actions"><a class="button small" href="#/sources">Data sources</a>
-         ${button("Download list","download","primary small")}</div>`)}</div>` +
+         ${button(connection.publicAggregates ? "Download county totals" : "Download list","download","primary small")}</div>`)}</div>` +
     (forcedCluster?`<div class="full">${card("Cluster reporting",clusterDetails(forcedCluster))}</div>`:"");
   setupMap(countyCounts,true);
 }
@@ -1078,7 +1079,7 @@ function methodNumbers(year,period,cluster) {
     if (cluster==="Logistics") status=organizations===null ? "No live presence returned" : "Live operational presence";
     else if (cluster) status=!rows.length ? "No eligible input" : !monthly.length ? "Carried forward" :
       period>=202609 ? "Provisional · " + (calc.sources?.[period]?.[cluster]||[]).join(" + ") :
-      calc.rules[cluster]?.status==="Provisional" ? "Provisional method" : "Live input";
+      calc.rules[cluster]?.status==="Provisional" ? "Provisional method" : "Reported input";
     else if (rows.length && partialByPeriod.has(period)) status="Partial estimate";
   }
   return {rows,status,input:monthly.length ? sum(monthly.flatMap(row=>row[3])) : null,
@@ -1221,7 +1222,7 @@ function renderMethodology() {
     ${note ? `<p class="notice">${escape(note)}</p>` : ""}
     ${closeNote ? `<p class="subtle"><strong>Recorded month-close note</strong> ${escape(closeNote)}</p>` : ""}
     <div class="notes">${details}</div>
-    ${method ? `<p class="subtle">Guide figures reflect the documented verification snapshot. The figures above use the latest ActivityInfo read.</p>` : ""}
+    ${method ? `<p class="subtle">Guide figures reflect the documented verification snapshot. The figures above use the ActivityInfo review snapshot.</p>` : ""}
     ${cluster && !register ? `<p class="subtle" role="status">${register===false ? "The detailed register is unavailable. Use the guide download for the recorded rules." : "Loading the detailed register…"}</p>` : ""}
     ${sources ? `<div class="meta-footer">${sources}</div>` : ""}`);
   const supporting=isLogistics ? card("What this figure counts",`<div class="notes"><p>An organization can report in several locations. The national total counts each source identity once for the month.</p></div>`) :
@@ -1233,7 +1234,7 @@ function renderMethodology() {
       escape(publicMethod(name,year)),
     ]),"method-table"));
   main.innerHTML=top("Methodology",`${titleMonth(period)} · ActivityInfo national figures`,figures,
-    stats.status ? badge(stats.status,!['Live input','Live ActivityInfo','Live operational presence'].includes(stats.status)) : "") + scope +
+    stats.status ? badge(stats.status,!['Reported input','Live ActivityInfo','Live operational presence'].includes(stats.status)) : "") + scope +
     reportingNotice(period,available) +
     (year===2026 && (!cluster || (period>=202609 && ["SNFI","Protection"].includes(cluster)))
       ? `<div class="method-worked-example">${reportingTransitionCard()}</div>` : "") +
@@ -1322,7 +1323,7 @@ function renderReconciliation() {
     }))),"Workbook minus published. Figures are shown at their published precision.")}</div>` + `<div class="full">${reportingCard()}</div>`;
 }
 const progressEndpoints = {funding:"/api/funding", indicators:"/api/hpc-indicators"};
-const progressLoadingTitles = {funding:"Loading live FTS data…", indicators:"Loading live HPC indicator data…"};
+const progressLoadingTitles = {funding:"Loading FTS snapshot…", indicators:"Loading HPC indicator snapshot…"};
 const progressResults = new Map();
 const progressPending = new Set();
 const percent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
@@ -1560,7 +1561,7 @@ function renderFunding() {
   const legend=monthly && plotted.length ? `<div class="chart-legend reach-chart-legend">${plotted.map(({year})=>
     `<span><i style="--line-color:${trendYearColors[year]}"></i>${year}</span>`).join("")}</div>` : "";
   const chartMessage = !comparedYears.length ? "Select one or more years to view the chart." :
-    progressPending.has("funding") ? "Loading live FTS data…" : monthly ?
+    progressPending.has("funding") ? "Loading FTS snapshot…" : monthly ?
       "Monthly funding figures are temporarily unavailable. The dashboard will check again while this page is open." :
       "Annual funding figures are unavailable for the selected years.";
   const partialMessage = monthly && missingMonths.length ?
@@ -1884,7 +1885,7 @@ function renderSources() {
       !state || state==="idle" ? "Awaiting ActivityInfo" : state;
     return `<div class="source-stream"><div class="source-stream-heading"><h3>${key==="hpc"?"HPC County Module":`South Sudan 5W · ${key}`}</h3>
       <span class="source-stream-status${state==="ready"?" ready":""}">${escape(status)}</span></div>
-      <p class="subtle">${stamp?`Prepared ${escape(stamp)} Juba`:"Awaiting first successful retrieval"}</p>
+      <p class="subtle">${stamp?`Last retrieved ${escape(stamp)} Juba`:"Awaiting first successful retrieval"}</p>
       ${periods.length?`<dl class="source-stream-periods">${periods.map(([period,count])=>`<div><dt>${titleMonth(Number(period.replace("-","")))}</dt><dd>${fmt(count)} rows</dd></div>`).join("")}</dl>`:""}
     </div>`;
   }).join("");

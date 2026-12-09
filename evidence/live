@@ -1,5 +1,22 @@
-# Dashboard review preview
+Prepared 09 Dec 2026, 09:59 Juba time.
 
-Figures and organization names in this build are fictional. Public South Sudan
-county boundaries provide the map. The reporting periods and source labels
-illustrate the interface. Use the connected dashboard for operational figures.
+# South Sudan humanitarian response · Public review snapshot
+
+Reach and the HPC indicators use aggregated ActivityInfo reporting. The Overview's
+planning figures use the dated ActivityInfo planning extract. The funding page
+uses OCHA Financial Tracking Service figures. The Cash page uses monthly and
+county aggregates from the Cash Working Group reference series. Reporting
+months with submissions still open are preliminary.
+
+The snapshot preserves distinct 3W counts using opaque organization groupings.
+Organization names, detailed activities, cash donor detail and internal
+reconciliation are excluded. The documentation and figures are for review.
+
+Reach is cumulative through the selected reporting month. Each county and
+age-sex group contributes the highest eligible cumulative cluster figure to
+the intersectoral estimate. Cluster totals can overlap. The dashboard marks
+partial reporting coverage and identifies months carried forward. Use the
+Methodology and Data sources pages to check what a figure includes.
+
+GitHub Pages serves a static, read-only copy. Source retrieval times appear on
+Data sources. A new snapshot must be published to reflect new submissions.

@@ -200,7 +200,6 @@ export function renderCashPage({request, rerender, select, option, facet, filter
       option(p, titleMonth(p) + (reportingOpen(p) ? " · Submissions open" : "")))], period)}
     ${select("cash-sector", "Sector", [option("", "All sectors"), ...sectors.map(s => option(s, s))], sector)}
     ${select("cash-county", "County", [option("", "All counties"), ...countyOptions], county)}
-    ${facet("cash-donor", "Donor", "All donors", donors.map(name => option(name, name)), "donors", donor)}
   </div>`, [period ? titleMonth(Number(period)) : year, sector, countyOptions.find(([key]) => key === county)?.[1],
     donor.length === 1 ? donor[0] : donor.length ? `${donor.length} donors` : ""],
     {label: "Filters", actions: year !== 2026 || period || sector || county || donor.length
@@ -240,13 +239,13 @@ export function renderCashPage({request, rerender, select, option, facet, filter
         if (!formats[key] || value == null) return metric(format(value), measures[key]);
         const visible = value >= 1_000_000 ? compactTotal.format(value) : formatCount.format(value);
         return metric(visible, measures[key], format(value, key));
-      }).join("")}${metric(format(organizations.size || null), "Reporting organizations")}${metric(format(sectorCount), "Sectors reporting")}</div>
-      <p class="source-note">Reach figures sum reported counts. A household or individual may be counted in more than one report. A dash means the measure was unavailable.</p>
-      ${partialDetails ? '<p class="source-note">Some reports lack detailed breakdowns.</p>' : ""}
+      }).join("")}${metric(format(sectorCount), "Sectors reporting")}</div>
+      <p class="source-note">County filters apply to reported households. Cash amounts and individual counts are available at the sector level. Reach figures sum reported counts. A household or individual may be counted in more than one report. A dash means the measure was unavailable.</p>
+      ${partialDetails ? '<p class="source-note">Detailed donor and partner reporting is available on the connected dashboard.</p>' : ""}
     </section>
     <div class="grid cash-geography">${renderMap(selected, figures.households, county)}${sectorCharts(selected, {card, escape})}</div>
     ${monthlyTransfers(selected, titleMonth, escape)}
-    ${analysisCharts(details, {card, escape})}
+    
     <section class="card cash-detail"><h2>Monthly figures by sector</h2>
       ${table(["Month", "Sector", ...Object.values(measures), "Reports", "Reporting source"], detailRows, "cash-table")}
     </section>`;
