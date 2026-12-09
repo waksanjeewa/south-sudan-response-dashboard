@@ -1,0 +1,258 @@
+/* OCHA South Sudan 5W dashboard: design tokens
+   Light is the default. Dark applies with data-theme="dark" on <html>,
+   or automatically when the user has not chosen and the system prefers dark.
+   Use these variables everywhere; do not hard-code colours in components. */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #F4F6F9;
+  --bg-sidebar: #F6F8FB;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;        /* active nav item, popovers */
+  --surface-sunken: #F8FAFC;        /* inputs, inset panels, map background */
+  --surface-muted: #EEF3F9;         /* placeholders, table header strip */
+  --topbar-bg: rgba(255, 255, 255, 0.7);
+  --float-bg: rgba(255, 255, 255, 0.9);  /* controls floating over the map */
+
+  /* Borders */
+  --border-subtle: #EEF1F5;         /* row separators, bar tracks */
+  --border: #E6EAF0;                /* cards */
+  --border-strong: #E0E5EC;         /* inputs, secondary buttons */
+  --border-sidebar: #E3E8EF;
+
+  /* Text */
+  --ink: #0F1E33;                   /* primary text, headings, figures */
+  --ink-2: #44546A;                 /* secondary text, labels */
+  --ink-3: #5B6B80;                 /* muted text: the lightest allowed for text */
+  --ink-on-dark: #FFFFFF;
+
+  /* Interactive */
+  --accent: #1F5FA8;                /* data blue, links, focus ring, selected */
+  --accent-hover: #123E73;
+  --accent-soft: #EAF1FA;
+  --accent-soft-border: #D5E3F3;
+  --primary-bg: #0F1E33;            /* the one dark primary button per view */
+  --primary-fg: #FFFFFF;
+  --selection: #CFE0F5;
+  --focus-ring: #1F5FA8;
+
+  --brand-bg: #0F2841;
+  --brand-fg: #FFFFFF;
+  --brand-blue: #009EDB;
+  --brand-blue-aa: #0077B8;
+  --brand-blue-navy: #002E6E;
+  --brand-blue-deep: #004987;
+  --brand-blue-light: #64BDEA;
+  --accent-ink: #1F5FA8;
+  --series-2022: #7B5095;
+  --series-2023: #A7495B;
+  --series-2024: #137C70;
+  --series-compare: #435975;
+  --trend-series-2024: #815017;
+  --trend-series-2025: #006747;
+  --trend-series-2026: var(--brand-blue-aa);
+  --trend-fill-2025: #338C46;
+  --trend-fill-2026: var(--brand-blue);
+  --funding-outside: #137C70;
+  --icon-filter: brightness(0) saturate(100%) invert(33%) sepia(48%) saturate(1149%) hue-rotate(173deg);
+  --nav-icon-filter: brightness(0) saturate(100%) invert(32%) sepia(18%) saturate(575%) hue-rotate(175deg);
+
+  /* Status */
+  --ok: #2E8B57;                    /* sync dot, final months */
+  --positive: #1C6B3C;              /* increases */
+  --positive-soft: #E5F3EA;
+  --negative: #9A3412;              /* decreases */
+  --provisional-fg: #8A4B08;
+  --provisional-bg: #FDF1DC;
+  --provisional-mark: #C2853A;      /* provisional months on timelines */
+  --internal-fg: #5A2E8A;           /* "IM team only" */
+  --internal-bg: #F1EAF9;
+
+  /* Data visualisation */
+  --series-1: #1F5FA8;              /* main series (2026, people reached) */
+  --axis: #C8D1DC;
+  --gridline: #EEF1F5;
+  --female: #1F5FA8;
+  --male: #7FA8D6;
+  --cat-1: #0F1E33;                 /* categorical, e.g. partner type */
+  --cat-2: #3A7BBF;
+  --cat-3: #8FB5DE;
+  --cat-4: #C8D1DC;
+  --ramp-1: #E3EDF8;                /* sequential, lowest */
+  --ramp-2: #B9D3EE;
+  --ramp-3: #7FAEE0;
+  --ramp-4: #3F7FC6;
+  --ramp-5: #1B4F8A;                /* sequential, highest */
+  --ramp-label-dark: #0F1E33;       /* label on ramp 1-3 */
+  --ramp-label-light: #FFFFFF;      /* label on ramp 4-5 */
+  --nodata-bg: #FFFFFF;
+  --nodata-line: #C8D1DC;
+  --map-border: #FFFFFF;            /* county and state borders */
+  --map-outline: #A9B9CE;           /* national outline */
+  --map-shadow: #B9C6D8;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 30, 51, 0.04), 0 10px 24px -16px rgba(15, 30, 51, 0.12);
+  --shadow-float: 0 6px 16px -10px rgba(15, 30, 51, 0.3);
+  --shadow-pop: 0 12px 28px -12px rgba(15, 30, 51, 0.35);
+  --shadow-raised: 0 1px 2px rgba(15, 30, 51, 0.06);
+
+  /* Shape */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;   /* inputs, buttons, nav items */
+  --r-xl: 12px;   /* floating panels, info strip */
+  --r-2xl: 14px;  /* tiles, map frame */
+  --r-card: 16px; /* cards */
+  --r-pill: 999px;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Layout */
+  --sidebar-w: 264px;
+  --sidebar-w-collapsed: 76px;
+  --content-max: 1280px;
+  --control-h: 44px;      /* inputs, primary buttons, tiles min */
+  --control-h-sm: 36px;   /* secondary in-card buttons */
+
+  /* Type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-caption: 12px;
+  --fs-small: 13px;
+  --fs-body: 14px;
+  --fs-lead: 15px;
+  --fs-card-title: 17px;
+  --fs-section: 22px;
+  --fs-kpi: 28px;
+  --fs-page: 32px;
+  --lh-tight: 1.1;
+  --lh-body: 1.5;
+  --tracking-tight: -0.02em;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #0B1220;
+  --bg-sidebar: #0E1626;
+  --surface: #121B2C;
+  --surface-raised: #1A2438;
+  --surface-sunken: #0F1726;
+  --surface-muted: #18233A;
+  --topbar-bg: rgba(14, 22, 38, 0.85);
+  --float-bg: rgba(18, 27, 44, 0.92);
+
+  --border-subtle: #1F2B3F;
+  --border: #1F2B3F;
+  --border-strong: #2A3850;
+  --border-sidebar: #1E2A3D;
+
+  --ink: #E6ECF5;
+  --ink-2: #A9B6C8;
+  --ink-3: #8C9AB0;
+  --ink-on-dark: #0B1220;
+
+  --accent: #4C8FDB;
+  --accent-hover: #A9CBEF;
+  --accent-soft: #142540;
+  --accent-soft-border: #22406A;
+  --primary-bg: #E6ECF5;            /* inverted: light button, dark text */
+  --primary-fg: #0B1220;
+  --selection: #24497A;
+  --focus-ring: #7FB0EA;
+
+  --accent-ink: #A9CBEF;
+  --series-2022: #C29BDD;
+  --series-2023: #E799AB;
+  --series-2024: #6ACCC0;
+  --series-compare: #A0ADC2;
+  --trend-series-2024: var(--provisional-fg);
+  --trend-series-2025: var(--funding-outside);
+  --trend-series-2026: var(--series-1);
+  --trend-fill-2025: var(--trend-series-2025);
+  --trend-fill-2026: var(--trend-series-2026);
+  --funding-outside: #62C8B7;
+  --icon-filter: brightness(0) saturate(100%) invert(74%) sepia(38%) saturate(462%) hue-rotate(174deg);
+  --nav-icon-filter: brightness(0) invert(89%);
+
+  --ok: #3FB673;
+  --positive: #5FD08E;
+  --positive-soft: #13301F;
+  --negative: #F59E78;
+  --provisional-fg: #F2C27B;
+  --provisional-bg: #3A2A12;
+  --provisional-mark: #D9A055;
+  --internal-fg: #CDB4F0;
+  --internal-bg: #2A1F42;
+
+  --series-1: #4C8FDB;
+  --axis: #3A4A63;
+  --gridline: #1F2B3F;
+  --female: #4C8FDB;
+  --male: #2F67AA;
+  --cat-1: #E6ECF5;
+  --cat-2: #5B98DF;
+  --cat-3: #34507A;
+  --cat-4: #3A4A63;
+  --ramp-1: #1B2F4D;                /* dark ramp runs dark to bright */
+  --ramp-2: #24497A;
+  --ramp-3: #2F67AA;
+  --ramp-4: #5B98DF;
+  --ramp-5: #A8CCF3;
+  --ramp-label-dark: #E6ECF5;       /* label on ramp 1-3 */
+  --ramp-label-light: #0B1220;      /* label on ramp 4-5 */
+  --nodata-bg: #121B2C;
+  --nodata-line: #3A4A63;
+  --map-border: #0B1220;
+  --map-outline: #3A4A63;
+  --map-shadow: #000000;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -16px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Base */
+html { background: var(--bg-page); }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--bg-page);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--selection); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+
+/* Shared pattern for "No data" swatches and map fills */
+.hatch-nodata {
+  background: repeating-linear-gradient(135deg, var(--nodata-bg) 0 3px, var(--nodata-line) 3px 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
