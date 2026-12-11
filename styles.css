@@ -666,7 +666,10 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
     max-width:420px;
     grid-auto-columns:minmax(138px,1fr);
   }
-  .head-inline .overview-key-figures { gap:var(--space-3); }
+  .head-inline .overview-key-figures {
+    width:clamp(486px, calc(50cqi + 36px), 576px);
+    gap:var(--space-3);
+  }
 }
 @container dashboard (max-width: 635px) {
   .metrics:has(> .metric:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
