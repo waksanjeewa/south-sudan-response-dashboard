@@ -602,6 +602,7 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
   border-color:var(--accent-soft-border);
 }
 .overview-kpi-label { font-size:var(--fs-small); font-weight:650; color:var(--ink-2); }
+.overview-county-label-full { display:none; }
 .overview-kpi-value {
   font-size:1.4rem;
   line-height:1.08;
@@ -646,7 +647,7 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
 }
 .overview-kpi-icons img { width:14px; height:14px; filter:var(--icon-filter); }
 @container dashboard (max-width:350px) {
-  .overview-kpi-label { font-size:var(--fs-caption); }
+  .overview-county-label { font-size:var(--fs-caption); }
 }
 @container dashboard (min-width:680px) {
   .metrics.overview-key-figures { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -673,6 +674,15 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
     width:clamp(486px, calc(50cqi + 36px), 576px);
     gap:var(--space-3);
   }
+}
+@container dashboard (min-width:820px) {
+  .head-inline .overview-key-figures {
+    --overview-side-card-width:clamp(154px, calc((50cqi + 12px) / 3), 184px);
+    width:max-content;
+    grid-template-columns:var(--overview-side-card-width) 220px var(--overview-side-card-width);
+  }
+  .overview-county-label-short { display:none; }
+  .overview-county-label-full { display:inline; }
 }
 @container dashboard (max-width: 635px) {
   .metrics:has(> .metric:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
