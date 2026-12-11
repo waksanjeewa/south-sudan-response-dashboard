@@ -4,6 +4,7 @@ import {chartAxisMaximum, drawMap, drawTrend, reachBins, presenceBins} from "./m
 import {clusterExample, intersectoralExample} from "./method-examples.js?v=20261204.1";
 import {defaultReportingPeriod, jubaDay, reportingDeadline, reportingOpen} from "./reporting-calendar.js?v=1";
 import {setupShell, updateShell, uiIcon} from "./shell.js?v=6";
+import {historicalHpcTargets} from "./historical-hpc-targets.js?v=1";
 
 const review = true;
 const main = document.getElementById("content");
@@ -558,15 +559,24 @@ function rankChart(heading, bars, maximum) {
     </div></section>`;
 }
 
+function planningTargets(counties, planRows, active) {
+  if (active.length > 1) return null;
+  return active.length ? new Map(planRows.map(row => [row.location, row.prioritized]))
+    : new Map([...counties].map(([key, county]) => [key, county.peoplePrioritized]));
+}
+
+function totalPlanningTarget(locations, targets) {
+  const values = targets && [...locations].map(key => targets.get(key));
+  return values?.length && values.every(Number.isFinite) ? sum(values) : null;
+}
+
 function statePlanningChart(reached, counties, planRows, active, locations) {
-  const single=active.length===1;
-  const byCounty=new Map(planRows.map(row=>[row.location,row.prioritized]));
-  const targets=active.length>1 ? null : single ? byCounty : new Map([...counties].map(([key,county])=>[key,county.peoplePrioritized]));
+  const targets=planningTargets(counties,planRows,active);
   const statesByLocation=group(locations,key=>labelLocation(key)[0]);
   const rows=[...statesByLocation].map(([state,keys])=>{
     const reporting=keys.filter(key=>reached.has(key));
     const reach=reporting.length ? sum(reporting.map(key=>reached.get(key))) : null;
-    const target=targets && keys.every(key=>targets.get(key)!=null) ? sum(keys.map(key=>targets.get(key))) : null;
+    const target=totalPlanningTarget(keys,targets);
     return [state,reach,target];
   }).sort((a,b)=>(b[1]??-1)-(a[1]??-1)||(b[2]??-1)-(a[2]??-1)||a[0].localeCompare(b[0]));
   const peak=Math.max(0,...rows.flatMap(([,reach,target])=>[reach??0,target??0]));
@@ -589,7 +599,7 @@ function statePlanningChart(reached, counties, planRows, active, locations) {
     </div>`;
   return card(targets?"Reach vs. prioritized by state":"People reached by state",
     `<div class="planning-legend"><span><i></i>Reached</span>${targets?'<span><i class="prioritized"></i>Prioritized</span>':""}</div>${chart}`,
-    targets ? (single?active[0]+" prioritized target":"Intersectoral prioritized target") : "Select one cluster or All clusters for a prioritized target.");
+    targets ? (active.length?active[0]+" prioritized target":"Intersectoral prioritized target") : "Select one cluster or All clusters for a prioritized target.");
 }
 
 function clusterPlanningTable(planRows, locations, clusterTotals, active) {
@@ -646,6 +656,61 @@ function overviewPlanningLayout(map, ranked, active, clusterTotals, {ageCard, su
     </p>${supplementary}`;
 }
 
+function overviewTarget(active, locations) {
+  if (active.length > 1) return null;
+  if (filters.year === 2026) {
+    const plan = overviewPlanning.data;
+    if (!plan) return null;
+    const targets = planningTargets(Object.entries(plan.counties),
+      plan.clusters.filter(row => row.cluster === active[0]), active);
+    return totalPlanningTarget(locations, targets);
+  }
+  const plan = historicalHpcTargets[filters.year]?.targets[active[0] || "Overall"];
+  if (!plan) return null;
+  if (!filters.state.length && !filters.county.length) return plan.national;
+  return totalPlanningTarget(locations, new Map(Object.entries(plan.counties)));
+}
+
+function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
+  const locations = new Set(features.map(feature => feature.key).filter(key => key && locationMatches(key)));
+  const reachedLocations = ranked.filter(([, amount]) => amount > 0).map(([key]) => key);
+  const reached = scoped.length ? sum(scoped.map(row => row[3])) : null;
+  const target = overviewTarget(active, new Set([...locations, ...reachedLocations]));
+  const share = target > 0 && reached !== null ? reached / target : null;
+  const prioritized = filters.year === 2026;
+  const targetName = prioritized ? "prioritized target" : "annual HPC target";
+  const targetStatus = active.length > 1 ? "Select one cluster or All clusters for a target."
+    : target === 0 ? `No people ${prioritized ? "prioritized" : "targeted"} in this selection.`
+    : prioritized && overviewPlanning.state === "loading" && connection.configured ? "Loading prioritized target…"
+    : `${filters.year} ${targetName} unavailable for this selection.`;
+  const targetDetail = target > 0 ? prioritized ? `of ${fmt(target)} prioritized` : `Annual HPC target · ${fmt(target)}` : targetStatus;
+  const bar = ratio => `<span class="overview-kpi-track" aria-hidden="true"><span style="--completion:${Math.min(Math.max(ratio, 0), 1) * 100}%"></span></span>`;
+  const covered = scoped.length ? reachedLocations.filter(key => locations.has(key)).length : null;
+  const available = data.clusters.filter(name => matches(active, name) && clusterTotals.has(name));
+  return `<div class="overview-key-figures">
+    <div class="overview-kpi overview-kpi-reach">
+      <span class="overview-kpi-label">${escape(reachLabel)}</span>
+      <strong class="overview-kpi-value">${fmt(reached)}</strong>
+      ${share === null ? "" : bar(share)}
+      <div class="overview-kpi-detail">
+        <span>${escape(targetDetail)}</span>
+        ${share === null ? "" : `<strong aria-label="${percent.format(share)} of the ${targetName}">${percent.format(share)}</strong>`}
+      </div>
+    </div>
+    <div class="overview-kpi">
+      <span class="overview-kpi-label">Counties with reported reach</span>
+      <strong class="overview-kpi-value">${fmt(covered)}${locations.size ? ` <span>of ${fmt(locations.size)}</span>` : ""}</strong>
+      ${covered !== null && locations.size ? bar(covered / locations.size) : ""}
+    </div>
+    <div class="overview-kpi">
+      <span class="overview-kpi-label">Reach clusters available</span>
+      <strong class="overview-kpi-value">${available.length || "—"}</strong>
+      ${available.length ? `<ul class="overview-kpi-icons" aria-label="Available clusters">${available.map(name =>
+        `<li aria-label="${escape(name)}" title="${escape(name)}">${clusterIcon(name)}</li>`).join("")}</ul>` : ""}
+    </div>
+  </div>`;
+}
+
 function renderReach(page, cluster = "") {
   const active = reachClusters(cluster);
   const rows = reachRows(filters.period,active);
@@ -698,9 +763,12 @@ function renderReach(page, cluster = "") {
       layout=overviewPlanningLayout(map,ranked,active,clusterTotals,{ageCard,supplementary,fallback:layout});
     }
   }
-  main.innerHTML = top(title, `${area} · Cumulative through ${titleMonth(filters.period)}`, metric(scoped.length?fmt(sum(scoped.map(row=>row[3]))):"—",reachLabel) +
+  const overview = !page && !cluster;
+  const metrics = overview ? "" : metric(scoped.length?fmt(sum(scoped.map(row=>row[3]))):"—",reachLabel) +
     metric(scoped.length?fmt(new Set(scoped.filter(row=>row[3]>0).map(row=>row[1])).size):"—","Counties with reported reach") +
-    (active.length?"":metric((calculations.get(filters.year)?.coverage[filters.period]?.length)||"—","Reach clusters available")),liveStatusBadge(status)) +
+    (active.length?"":metric((calculations.get(filters.year)?.coverage[filters.period]?.length)||"—","Reach clusters available"));
+  main.innerHTML = top(title, `${area} · Cumulative through ${titleMonth(filters.period)}`, metrics,liveStatusBadge(status)) +
+    (overview ? overviewKeyFigures(reachLabel,scoped,ranked,active,clusterTotals) : "") +
     scopeFilters({clusters:active}) +
     (cluster ? clusterLinks(cluster) : clusterFilters(active,false,page===""?clusterTotals:null)) + coverageNotice + layout +
     (cluster?`<div class="full">${card("Cluster reporting", clusterDetails(cluster))}</div>`:"");

@@ -581,6 +581,76 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
 }
 .metric strong { color:var(--ink); font-size:var(--fs-kpi); line-height:1.12; letter-spacing:-.035em; font-weight:730; }
 .metric span { color:var(--ink-3); font-size:var(--fs-small); }
+.overview-key-figures {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-3);
+  margin-bottom:var(--space-4);
+}
+.overview-kpi {
+  display:grid;
+  align-content:start;
+  gap:var(--space-2);
+  min-width:0;
+  padding:clamp(12px,2cqi,22px);
+  border:1px solid var(--border);
+  border-radius:var(--r-2xl);
+  background:var(--surface);
+  box-shadow:var(--shadow-card);
+}
+.overview-kpi-reach {
+  grid-column:1 / -1;
+  background:var(--accent-soft);
+  border-color:var(--accent-soft-border);
+}
+.overview-kpi-label { font-size:var(--fs-small); font-weight:650; color:var(--ink-2); }
+.overview-kpi-value {
+  font-size:clamp(1.5rem,3.1cqi,2.15rem);
+  line-height:1.08;
+  letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;
+}
+.overview-kpi-reach .overview-kpi-value { font-size:clamp(1.95rem,4.25cqi,2.9rem); }
+.overview-kpi-value > span { font-size:var(--fs-small); color:var(--ink-3); letter-spacing:normal; font-weight:550; white-space:nowrap; }
+.overview-kpi-track {
+  display:block;
+  height:7px;
+  overflow:hidden;
+  border-radius:99px;
+  background:var(--surface-muted);
+}
+.overview-kpi-reach .overview-kpi-track { background:var(--accent-soft-border); }
+.overview-kpi-track > span {
+  display:block;
+  height:100%;
+  width:var(--completion);
+  border-radius:inherit;
+  background:var(--accent);
+}
+.overview-kpi-detail {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:3px var(--space-2);
+  font-size:var(--fs-small);
+  color:var(--ink-2);
+}
+.overview-kpi-detail strong { color:var(--accent-ink); font-variant-numeric:tabular-nums; }
+.overview-kpi-icons { display:flex; flex-wrap:wrap; gap:4px; margin:0; padding:0; list-style:none; }
+.overview-kpi-icons li {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--accent-soft);
+}
+.overview-kpi-icons img { width:15px; height:15px; filter:var(--icon-filter); }
+@container dashboard (min-width:680px) {
+  .overview-key-figures { grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)); }
+  .overview-kpi-reach { grid-column:auto; }
+}
 @container dashboard (min-width: 728px) {
   .head-inline {
     grid-template-columns:minmax(0,1fr) auto;
