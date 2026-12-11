@@ -145,8 +145,8 @@ function metric(amount, label, exact = "") {
   return `<div class="metric"${exact ? ` title="${escape(exact)}"` : ""}>
     <strong>${escape(amount)}</strong><span>${escape(label)}</span></div>`;
 }
-function top(title, description = "", metrics = "", status = "") {
-  return `<div class="head${metrics ? " head-inline" : ""}"><div><div class="titleline"><h1>${escape(title)}</h1>${status}</div>${description ? `<p class="description">${escape(description)}</p>` : ""}</div>${metrics ? `<div class="metrics">${metrics}</div>` : ""}</div>`;
+function top(title, description = "", metrics = "", status = "", metricsClass = "") {
+  return `<div class="head${metrics ? " head-inline" : ""}"><div><div class="titleline"><h1>${escape(title)}</h1>${status}</div>${description ? `<p class="description">${escape(description)}</p>` : ""}</div>${metrics ? `<div class="metrics${metricsClass ? ` ${metricsClass}` : ""}">${metrics}</div>` : ""}</div>`;
 }
 function card(title, content, note = "", actions = "") {
   return `<section class="card"><div class="card-header"><div><h2>${escape(title)}</h2>${note ? `<p class="subtle">${escape(note)}</p>` : ""}</div>${actions}</div>${content}</section>`;
@@ -687,8 +687,7 @@ function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
   const bar = ratio => `<span class="overview-kpi-track" aria-hidden="true"><span style="--completion:${Math.min(Math.max(ratio, 0), 1) * 100}%"></span></span>`;
   const covered = scoped.length ? reachedLocations.filter(key => locations.has(key)).length : null;
   const available = data.clusters.filter(name => matches(active, name) && clusterTotals.has(name));
-  return `<div class="overview-key-figures">
-    <div class="overview-kpi overview-kpi-reach">
+  return `<div class="overview-kpi overview-kpi-reach">
       <span class="overview-kpi-label">${escape(reachLabel)}</span>
       <strong class="overview-kpi-value">${fmt(reached)}</strong>
       ${share === null ? "" : bar(share)}
@@ -707,8 +706,7 @@ function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
       <strong class="overview-kpi-value">${available.length || "—"}</strong>
       ${available.length ? `<ul class="overview-kpi-icons" aria-label="Available clusters">${available.map(name =>
         `<li aria-label="${escape(name)}" title="${escape(name)}">${clusterIcon(name)}</li>`).join("")}</ul>` : ""}
-    </div>
-  </div>`;
+    </div>`;
 }
 
 function renderReach(page, cluster = "") {
@@ -764,11 +762,12 @@ function renderReach(page, cluster = "") {
     }
   }
   const overview = !page && !cluster;
-  const metrics = overview ? "" : metric(scoped.length?fmt(sum(scoped.map(row=>row[3]))):"—",reachLabel) +
+  const metrics = overview ? overviewKeyFigures(reachLabel,scoped,ranked,active,clusterTotals) :
+    metric(scoped.length?fmt(sum(scoped.map(row=>row[3]))):"—",reachLabel) +
     metric(scoped.length?fmt(new Set(scoped.filter(row=>row[3]>0).map(row=>row[1])).size):"—","Counties with reported reach") +
     (active.length?"":metric((calculations.get(filters.year)?.coverage[filters.period]?.length)||"—","Reach clusters available"));
-  main.innerHTML = top(title, `${area} · Cumulative through ${titleMonth(filters.period)}`, metrics,liveStatusBadge(status)) +
-    (overview ? overviewKeyFigures(reachLabel,scoped,ranked,active,clusterTotals) : "") +
+  main.innerHTML = top(title, `${area} · Cumulative through ${titleMonth(filters.period)}`, metrics,
+    liveStatusBadge(status),overview ? "overview-key-figures" : "") +
     scopeFilters({clusters:active}) +
     (cluster ? clusterLinks(cluster) : clusterFilters(active,false,page===""?clusterTotals:null)) + coverageNotice + layout +
     (cluster?`<div class="full">${card("Cluster reporting", clusterDetails(cluster))}</div>`:"");
