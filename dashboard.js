@@ -697,10 +697,7 @@ function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
       </div>
     </div>
     <div class="overview-kpi">
-      <span class="overview-kpi-label overview-county-label">
-        <span class="overview-county-label-short">Counties with reach</span>
-        <span class="overview-county-label-full">Counties with reported reach</span>
-      </span>
+      <span class="overview-kpi-label">Counties with reported reach</span>
       <strong class="overview-kpi-value">${fmt(covered)}${locations.size ? ` <span>of ${fmt(locations.size)}</span>` : ""}</strong>
       ${covered !== null && locations.size ? bar(covered / locations.size) : ""}
     </div>
