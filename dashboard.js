@@ -697,12 +697,12 @@ function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
       </div>
     </div>
     <div class="overview-kpi">
-      <span class="overview-kpi-label">Counties with reported reach</span>
+      <span class="overview-kpi-label">Counties with reach</span>
       <strong class="overview-kpi-value">${fmt(covered)}${locations.size ? ` <span>of ${fmt(locations.size)}</span>` : ""}</strong>
       ${covered !== null && locations.size ? bar(covered / locations.size) : ""}
     </div>
     <div class="overview-kpi">
-      <span class="overview-kpi-label">Reach clusters available</span>
+      <span class="overview-kpi-label">Reach clusters</span>
       <strong class="overview-kpi-value">${available.length || "—"}</strong>
       ${available.length ? `<ul class="overview-kpi-icons" aria-label="Available clusters">${available.map(name =>
         `<li aria-label="${escape(name)}" title="${escape(name)}">${clusterIcon(name)}</li>`).join("")}</ul>` : ""}

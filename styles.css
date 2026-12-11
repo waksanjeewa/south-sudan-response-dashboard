@@ -645,6 +645,9 @@ h2 { font-size:var(--fs-card-title); font-weight:650; letter-spacing:var(--track
   background:var(--accent-soft);
 }
 .overview-kpi-icons img { width:14px; height:14px; filter:var(--icon-filter); }
+@container dashboard (max-width:350px) {
+  .overview-kpi-label { font-size:var(--fs-caption); }
+}
 @container dashboard (min-width:680px) {
   .metrics.overview-key-figures { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .overview-kpi-reach { grid-column:auto; }
