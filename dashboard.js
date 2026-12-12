@@ -1,5 +1,5 @@
 import {reviewIndicator} from "./indicator-ytd.js?v=1";
-import {renderCashPage, setCashFilter} from "./cash.js?v=7";
+import {renderCashPage, setCashFilter, cashFilterSignature} from "./cash.js?v=8";
 import {chartAxisMaximum, drawMap, drawTrend, reachBins, presenceBins} from "./map.js?v=20261208.1";
 import {clusterExample, intersectoralExample} from "./method-examples.js?v=20261204.1";
 import {defaultReportingPeriod, jubaDay, reportingDeadline, reportingOpen} from "./reporting-calendar.js?v=1";
@@ -802,7 +802,7 @@ function playDials(force = false) {
   const items = [];
   const consider = (id, counts, dial, pct, delay) => {
     const key = `${pct}|${counts.map(element => element.dataset.count).join("|")}`;
-    const changed = force || dialMemory.get(id) !== key;
+    const changed = force || (dialMemory.get(id) !== key && !playback);
     dialMemory.set(id, key);
     if (changed && !reduce) items.push({dial, pct, counts, delay});
   };
@@ -899,7 +899,7 @@ function renderReach(page, cluster = "") {
     (cluster ? clusterLinks(cluster) : clusterFilters(active,false,page===""?clusterTotals:null)) + coverageNotice + layout +
     (cluster?`<div class="full">${card("Cluster reporting", clusterDetails(cluster))}</div>`:"");
   setupMap(mapValues, layerPresence, reachLabel.toLowerCase());
-  if (overview) playDials();
+  if (overview) playDials(viewEntering);
 }
 function selectedReachNote(clusters, period) {
   const available = calculations.get(Math.floor(period/100))?.coverage[period] || [];
@@ -2186,6 +2186,52 @@ function renderCash() {
   });
 }
 
+/* Entrance animation: plays when a page is opened or a filter, cluster or county changes.
+   Background refreshes and timeline playback re-render quietly. */
+let lastViewSignature = "";
+let viewEntering = false;
+let entranceTimer = 0;
+let figureRun = 0;
+function viewSignature(page, detail) {
+  return JSON.stringify([page, detail, filters, page === "cash" ? cashFilterSignature() : ""], (key, value) =>
+    /search|agency|indicatorHistory/i.test(key) ? undefined : value);
+}
+function countUpFigures() {
+  const run = ++figureRun;
+  const selector = ".metric strong, .cluster-card-value strong, .county-profile strong, .agency-donut-total strong, .planning-column strong, .agency-bar-track strong";
+  const items = [...main.querySelectorAll(selector)].filter(element => !element.children.length).map(element => {
+    const text = element.textContent;
+    const match = text.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
+    if (!match) return null;
+    const decimals = (match[2].split(".")[1] || "").length;
+    const format = new Intl.NumberFormat("en", {minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: match[2].includes(",")});
+    return {element, text, before: match[1], after: match[3], value: Number(match[2].replace(/,/g, "")), format};
+  }).filter(Boolean);
+  if (!items.length) return;
+  const duration = 1400, start = performance.now();
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  const paint = t => {
+    for (const item of items) item.element.textContent = t >= 1 ? item.text : item.before + item.format.format(item.value * ease(t)) + item.after;
+  };
+  paint(0);
+  const frame = now => {
+    if (run !== figureRun) return;
+    const t = Math.min(1, (now - start) / duration);
+    paint(t);
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function animateEntrance() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  main.classList.remove("page-enter");
+  void main.offsetWidth;
+  main.classList.add("page-enter");
+  clearTimeout(entranceTimer);
+  entranceTimer = setTimeout(() => main.classList.remove("page-enter"), 2200);
+  countUpFigures();
+}
+
 /* Colour layer: tag cluster icons, rows and bars with each cluster's colour (palette in glass.css). */
 const colourSlugs = new Set(["cccm","education","fsl","health","nutrition","protection","snfi","wash","logistics","clusters"]);
 const colourNames = new Map([
@@ -2237,6 +2283,9 @@ function render() {
     filters.period=options.filter(p=>p<=filters.period).at(-1) || defaultPeriod || 0;
   }
   previousPage=page;
+  const signature=viewSignature(page,detail);
+  viewEntering=signature!==lastViewSignature && !playback;
+  lastViewSignature=signature;
   if (connection.configured) {
     const keys = new Set(activityInfoKeys(viewYear));
     if (page==="trends") years.forEach(year=>keys.add(String(year)));
@@ -2254,6 +2303,7 @@ function render() {
   else if (page==="clusters" && !cluster) renderClusters();
   else renderReach(page,cluster);
   colourize();
+  if (viewEntering) animateEntrance();
   if (focusedPanel) {
     const panel=[...main.querySelectorAll("details[data-filter-panel]")].find(item=>item.dataset.filterPanel===focusedPanel);
     panel?.firstElementChild?.focus({preventScroll:true});

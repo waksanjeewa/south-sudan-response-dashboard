@@ -129,6 +129,11 @@ async function load(year, request, rerender) {
   }
 }
 
+/* Current Cash filter selection, so the dashboard can replay its entrance animation when it changes. */
+export function cashFilterSignature() {
+  return JSON.stringify(state);
+}
+
 export function setCashFilter(key, value) {
   state[key] = key === "year" ? Number(value) : value;
   if (key === "year") {
