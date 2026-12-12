@@ -5,7 +5,7 @@ import {clusterExample, intersectoralExample} from "./method-examples.js?v=20261
 import {defaultReportingPeriod, jubaDay, reportingDeadline, reportingOpen} from "./reporting-calendar.js?v=1";
 import {setupShell, updateShell, uiIcon} from "./shell.js?v=6";
 import {historicalHpcTargets} from "./historical-hpc-targets.js?v=1";
-import {explainerButton} from "./explainer.js?v=20261212.2";
+import {explainerButton} from "./explainer.js?v=20261212.3";
 
 const review = true;
 const main = document.getElementById("content");

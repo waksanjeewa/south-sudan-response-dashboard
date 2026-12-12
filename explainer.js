@@ -71,7 +71,7 @@ async function open(trigger) {
   opener = trigger;
   if (!scenesModule) {
     trigger?.setAttribute("aria-busy", "true");
-    scenesModule = await import("./explainer-scenes.js?v=20261212.1");
+    scenesModule = await import("./explainer-scenes.js?v=20261212.2");
     trigger?.removeAttribute("aria-busy");
   }
   if (!modal) build();
