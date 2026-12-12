@@ -687,3 +687,24 @@ tr.cl-tint .planning-coverage strong { color: color-mix(in srgb, var(--cl) 80%, 
 @media (prefers-reduced-motion: reduce) {
   .page-enter *, .page-enter { animation: none !important; }
 }
+
+/* Trends (and FTS coverage): lines draw in from left to right, then the pinned tooltip appears;
+   table rows rise in one after another while their figures count up */
+@keyframes reveal-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.page-enter .trend-plot .chart-canvas { animation: reveal-x 1.6s cubic-bezier(.45, 0, .2, 1) both; }
+.page-enter .trend-plot .trend-tooltip { animation: rise-in .45s ease-out 1.35s both; }
+.page-enter .chart-legend span { animation: rise-in .4s ease-out both; }
+.page-enter .chart-legend span:nth-child(2) { animation-delay: .08s; }
+.page-enter .chart-legend span:nth-child(3) { animation-delay: .16s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr { animation: rise-in .4s ease-out both; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(2) { animation-delay: .04s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(3) { animation-delay: .08s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(4) { animation-delay: .12s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(5) { animation-delay: .16s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(6) { animation-delay: .20s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(7) { animation-delay: .24s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(8) { animation-delay: .28s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(9) { animation-delay: .32s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(10) { animation-delay: .36s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(11) { animation-delay: .40s; }
+.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(n+12) { animation-delay: .44s; }

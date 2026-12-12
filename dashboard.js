@@ -1992,8 +1992,8 @@ function renderTrends(cluster = "") {
     ${available.length ? trendChart("trend","Cumulative monthly reach","People reached") :
       `<p class="notice" role="status">Select one or more years to view the chart.</p>`}${sourceNote?`<p class="subtle">${escape(sourceNote)}</p>`:""}`,
     "",legend.length ? `<div class="chart-legend reach-chart-legend">${legend.join("")}</div>` : "") +
-    `<div class="full grid equal">${card("Latest figures by year",table(["Year","Reporting month","People reached"],closes.map(r=>r.map(escape))))}
-    ${available.length ? card("Monthly figures",table(["Month",...comparedYears],labels.map((label,i)=>[label,...available.map(line=>fmt(line.values[i])+(line.values[i]!==null&&partialAt(line.year,i)?" · Partial":"")) ].map(escape)))) : ""}</div>`;
+    `<div class="full grid equal">${card("Latest figures by year",table(["Year","Reporting month","People reached"],closes.map(r=>r.map(escape)),"trend-latest"))}
+    ${available.length ? card("Monthly figures",table(["Month",...comparedYears],labels.map((label,i)=>[label,...available.map(line=>fmt(line.values[i])+(line.values[i]!==null&&partialAt(line.year,i)?" · Partial":"")) ].map(escape)),"trend-monthly")) : ""}</div>`;
   setupTrend("trend",available,labels,value=>short.format(value),{
     selected:highlightedPeriod ? highlightedPeriod%100-1 : selectedMonth,
     pinSelected:Boolean(highlightedPeriod),
@@ -2198,7 +2198,7 @@ function viewSignature(page, detail) {
 }
 function countUpFigures() {
   const run = ++figureRun;
-  const selector = ".metric strong, .cluster-card-value strong, .county-profile strong, .agency-donut-total strong, .planning-column strong, .agency-bar-track strong";
+  const selector = ".metric strong, .cluster-card-value strong, .county-profile strong, .agency-donut-total strong, .planning-column strong, .agency-bar-track strong, .trend-latest td:last-child, .trend-monthly td:not(:first-child)";
   const items = [...main.querySelectorAll(selector)].filter(element => !element.children.length).map(element => {
     const text = element.textContent;
     const match = text.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
