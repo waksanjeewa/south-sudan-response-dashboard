@@ -1,0 +1,660 @@
+/* Frosted-glass theme (Dec 2026)
+   Layered on top of tokens.css and styles.css. Remove the <link> to glass.css
+   in index.html to return to the flat look; nothing in styles.css was changed. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("assets/PlusJakartaSansVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme="light"] {
+  --font-display: "Plus Jakarta Sans", var(--font-sans);
+
+  /* Page and glass */
+  --glass-page: #E8EEF7;
+  --glass-blob-1: rgba(127, 168, 236, 0.55);
+  --glass-blob-2: rgba(143, 211, 214, 0.50);
+  --glass-blob-3: rgba(244, 201, 160, 0.45);
+  --glass-blob-4: rgba(169, 189, 242, 0.50);
+  --glass-fill: rgba(255, 255, 255, 0.55);
+  --glass-fill-strong: rgba(255, 255, 255, 0.74);
+  --glass-fill-soft: rgba(255, 255, 255, 0.38);
+  --glass-edge: rgba(255, 255, 255, 0.80);
+  --glass-hairline: rgba(14, 27, 51, 0.08);
+  --glass-shadow: 0 12px 32px rgba(18, 38, 82, 0.08);
+  --glass-blur: blur(24px) saturate(160%);
+  --glass-radius: 22px;
+
+  /* Dials */
+  --dial-disc: #E7EEF9;
+  --dial-well: #EDF2FB;
+  --dial-shade: rgba(110, 138, 190, 0.35);
+  --dial-light: rgba(255, 255, 255, 0.95);
+  --dial-core-hi: #1C2B4D;
+  --dial-core-lo: #070D1C;
+  --dial-fig: #8FB6FF;
+  --dial-fig-label: #A9C2F5;
+  --dial-fig-sub: #C3CEE6;
+  --dial-rule: rgba(169, 194, 245, 0.5);
+  --dial-accent: #1F5FBF;
+  --dial-track: rgba(31, 95, 191, 0.12);
+  --dial-money: #E0892F;
+  --dial-money-fig: #F4B877;
+}
+
+:root[data-theme="dark"] {
+  --glass-page: #0B1220;
+  --glass-blob-1: rgba(31, 79, 168, 0.55);
+  --glass-blob-2: rgba(15, 90, 102, 0.50);
+  --glass-blob-3: rgba(94, 58, 30, 0.45);
+  --glass-blob-4: rgba(43, 63, 140, 0.50);
+  --glass-fill: rgba(28, 42, 68, 0.55);
+  --glass-fill-strong: rgba(30, 45, 72, 0.80);
+  --glass-fill-soft: rgba(28, 42, 68, 0.40);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --glass-hairline: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  --dial-disc: #172236;
+  --dial-well: #101A2B;
+  --dial-shade: rgba(0, 0, 0, 0.55);
+  --dial-light: rgba(255, 255, 255, 0.04);
+  --dial-accent: #4C8DF0;
+  --dial-track: rgba(76, 141, 240, 0.16);
+}
+
+/* Page background: soft colour fields that the glass blurs */
+html { background: var(--glass-page); }
+body { background: transparent; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 620px at 0% 0%, var(--glass-blob-1), transparent 70%),
+    radial-gradient(560px 560px at 100% 18%, var(--glass-blob-2), transparent 70%),
+    radial-gradient(640px 640px at 45% 92%, var(--glass-blob-3), transparent 70%),
+    radial-gradient(480px 480px at 92% 100%, var(--glass-blob-4), transparent 70%);
+}
+
+/* Glass surfaces */
+.sidebar,
+.header,
+.card,
+.metric,
+.overview-kpi,
+.filter-panel,
+.cluster-filter,
+.cluster-card,
+.ov-hero {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+}
+.card, .cluster-card, .filter-panel, .cluster-filter { border-radius: var(--glass-radius); }
+.metric, .overview-kpi { border-radius: 18px; }
+
+/* Nested panels: translucent, no second blur */
+.filters, .reporting-timeline, .notice, .logistics-card {
+  background: var(--glass-fill-soft);
+  border-color: var(--glass-edge);
+  box-shadow: none;
+}
+.filters, .reporting-timeline { border-radius: 18px; }
+.notice { border-radius: 14px; }
+
+/* Floating sidebar and header */
+.sidebar {
+  top: 16px;
+  height: calc(100dvh - 32px);
+  margin: 16px 0 16px 16px;
+  border-radius: var(--glass-radius);
+  overflow-x: hidden;
+}
+.sidebar-header { border-bottom-color: var(--glass-hairline); }
+.nav-group:last-child { border-top-color: var(--glass-hairline); }
+.nav a { border-radius: 12px; }
+.nav a:hover { background: var(--glass-fill-soft); color: var(--ink); }
+.nav a.active {
+  background: var(--glass-fill-strong);
+  border-color: var(--glass-edge);
+  box-shadow: 0 4px 14px rgba(18, 38, 82, 0.08);
+}
+.header {
+  margin: 16px 16px 0;
+  border-radius: var(--glass-radius);
+  padding-block: 12px;
+}
+
+/* Controls sit lightly on the glass */
+.button, .control, .icon-button, .facet-trigger, .field select {
+  background: var(--glass-fill-strong);
+  border-color: var(--glass-edge);
+}
+.button:hover, .icon-button:hover { background: var(--surface); }
+.button.primary { background: var(--primary-bg); border-color: var(--primary-bg); }
+.filter-panel > summary { background: transparent; border-radius: var(--glass-radius); }
+.filter-panel > summary:hover { background: var(--glass-fill-soft); }
+.filter-panel-content { border-top-color: var(--glass-hairline); }
+.rank { background: transparent; }
+.rank:hover, .rank.active { background: var(--glass-fill-strong); }
+.rank-header, .rank, th, td { border-bottom-color: var(--glass-hairline); }
+
+/* Cluster bar: frosted chips */
+.cluster-filter { padding: 6px; gap: 4px; }
+.cluster-filter button { border-radius: 14px; min-height: 54px; }
+.cluster-filter button:hover { background: var(--glass-fill-strong); border-color: var(--glass-edge); }
+.cluster-filter button[aria-pressed=true] {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.cluster-filter .cluster-symbol { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cluster-filter .tile-figure { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Typography: Plus Jakarta Sans for headings and figures, Inter for the rest */
+h1, h2, h3,
+.app-title,
+.brand strong,
+.metric strong,
+.overview-kpi-value,
+.cluster-card-value strong,
+.county-profile strong,
+.agency-donut-total strong,
+.profile-title {
+  font-family: var(--font-display);
+}
+h1 { font-weight: 800; letter-spacing: -0.03em; }
+h2 { font-weight: 700; }
+.metric strong, .overview-kpi-value, .cluster-card-value strong { font-weight: 750; font-variant-numeric: tabular-nums; }
+
+/* ---------- Overview hero with dials ---------- */
+.ov-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: var(--space-4);
+  padding: clamp(18px, 2.4vw, 30px);
+  border-radius: 28px;
+}
+.ov-hero-text { flex: 1.3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.ov-eyebrow { font-size: 13px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.ov-hero h1 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.05; }
+.ov-hero .description { margin-top: 8px; font-size: 16px; }
+.ov-hero .titleline { margin-top: 6px; }
+.ov-hero-main { flex: 0 1 340px; min-width: 0; display: flex; justify-content: center; }
+.ov-minis { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 24px 0; }
+.ov-mini { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 156px; text-align: center; }
+.ov-mini-cap strong { display: block; font-size: 14px; font-weight: 650; color: var(--ink); }
+.ov-mini-cap span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+
+.ov-replay {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill-strong);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(18, 38, 82, 0.10);
+  transition: transform 0.2s;
+}
+.ov-replay:hover { transform: rotate(-30deg); }
+.ov-replay svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Dial: disc, inset well, dark core; ring and end dot are drawn from --p (0–100) */
+.dial {
+  --p: 0;
+  --g: 8px;      /* gap from disc edge to ring */
+  --ring: 5px;   /* ring thickness */
+  --dotr: 3px;   /* end-dot radius */
+  --well: 19px;  /* inset of the well */
+  --core: 27px;  /* inset of the core */
+  position: relative;
+  flex: none;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--dial-disc);
+  box-shadow: 12px 12px 26px var(--dial-shade), -10px -10px 22px var(--dial-light);
+}
+.dial-lg {
+  --g: 15px; --ring: 6px; --dotr: 4.5px; --well: 34px; --core: 48px;
+  width: min(320px, 78vw);
+  height: min(320px, 78vw);
+  box-shadow: 16px 16px 34px var(--dial-shade), -14px -14px 30px var(--dial-light);
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: var(--g);
+  border-radius: 50%;
+  background: conic-gradient(var(--c, var(--dial-accent)) calc(var(--p) * 1%), color-mix(in srgb, var(--c, var(--dial-accent)) 14%, transparent) 0);
+  --m: radial-gradient(farthest-side, #0000 calc(100% - var(--ring)), #000 calc(100% - var(--ring) + 1px));
+  -webkit-mask: var(--m);
+  mask: var(--m);
+}
+.dial::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% calc(var(--g) + var(--ring) / 2),
+    var(--c, var(--dial-accent)) var(--dotr),
+    #fff calc(var(--dotr) + 0.5px) calc(var(--dotr) + 2.5px),
+    #0000 calc(var(--dotr) + 3px));
+  transform: rotate(calc(var(--p) * 3.6deg));
+  pointer-events: none;
+}
+.dial[data-empty]::after { display: none; }
+.dial-seg::before {
+  background: repeating-conic-gradient(from -3deg,
+    var(--c, var(--dial-accent)) 0 calc(360deg / var(--segs, 8) - 8deg),
+    #0000 0 calc(360deg / var(--segs, 8)));
+  -webkit-mask: var(--m), conic-gradient(#000 calc(var(--p) * 1%), #0000 0);
+  -webkit-mask-composite: source-in;
+  mask: var(--m), conic-gradient(#000 calc(var(--p) * 1%), #0000 0);
+  mask-composite: intersect;
+}
+.dial-seg::after { display: none; }
+.dial-well {
+  position: absolute;
+  inset: var(--well);
+  border-radius: 50%;
+  background: var(--dial-well);
+  box-shadow: inset 5px 5px 10px var(--dial-shade), inset -5px -5px 10px var(--dial-light);
+}
+.dial-core {
+  position: absolute;
+  inset: var(--core);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, var(--dial-core-hi), var(--dial-core-lo) 72%);
+  box-shadow: 0 8px 18px rgba(7, 13, 28, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  color: #FFFFFF;
+}
+.dial-fig {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--dial-fig);
+  font-variant-numeric: tabular-nums;
+}
+.dial-sub { font-size: 11px; line-height: 1.3; color: var(--dial-fig-sub); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.dial-money { --c: var(--dial-money); }
+.dial-money .dial-fig { color: var(--dial-money-fig); font-size: 28px; }
+.dial-lg .dial-label { font-size: 12px; font-weight: 550; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dial-fig-label); }
+.dial-lg .dial-fig { font-size: clamp(36px, 4.4vw, 52px); margin-top: 4px; }
+.dial-lg .dial-num { font-family: var(--font-display); font-size: clamp(17px, 1.9vw, 23px); font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.dial-lg .dial-rule { width: 36px; height: 1px; background: var(--dial-rule); margin: 8px 0; }
+.dial-lg .dial-sub { font-size: 12px; max-width: 18ch; }
+.dial-lg .dial-fig.dial-fig-only { font-size: clamp(30px, 3.4vw, 40px); }
+
+/* Narrow screens */
+@media (max-width: 760px) {
+  .sidebar { margin: 10px; height: auto; top: auto; }
+  .header { margin: 0 10px; }
+  .ov-hero-text { flex-basis: 100%; }
+  .ov-minis { justify-content: space-evenly; }
+  .ov-hero-main { flex-basis: 100%; }
+}
+@media (max-width: 420px) {
+  .ov-mini { width: 132px; }
+  .dial:not(.dial-lg) { width: 132px; height: 132px; --well: 16px; --core: 23px; }
+  .dial:not(.dial-lg) .dial-fig { font-size: 26px; }
+}
+
+/* Browsers without backdrop-filter get a solid surface so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar, .header, .card, .metric, .overview-kpi, .filter-panel, .cluster-filter, .cluster-card, .ov-hero {
+    background: var(--surface);
+  }
+}
+
+/* =====================================================================
+   Page visuals: charts, tables, maps, tooltips and tiles on glass
+   ===================================================================== */
+:root, :root[data-theme="light"] {
+  --bar-track: color-mix(in srgb, var(--accent) 10%, transparent);
+  --bar-fill: linear-gradient(90deg, color-mix(in srgb, var(--series-1), white 28%), var(--series-1));
+  --col-fill: linear-gradient(180deg, color-mix(in srgb, var(--series-1), white 22%), var(--series-1));
+  --row-alt: rgba(255, 255, 255, 0.34);
+  --row-hover: color-mix(in srgb, var(--accent) 9%, transparent);
+  --head-fill: rgba(244, 247, 252, 0.82);
+  --sev-3: #E9A23B;
+  --sev-4: #D9672E;
+  --sev-5: #A8322A;
+}
+:root[data-theme="dark"] {
+  --bar-track: color-mix(in srgb, var(--accent) 16%, transparent);
+  --row-alt: rgba(255, 255, 255, 0.035);
+  --row-hover: color-mix(in srgb, var(--accent) 16%, transparent);
+  --head-fill: rgba(22, 34, 56, 0.86);
+  --sev-3: #E9A23B;
+  --sev-4: #E0773F;
+  --sev-5: #C2453A;
+}
+
+/* No focus ring around the whole page after moving between pages */
+main:focus, main:focus-visible { outline: none; }
+
+/* Quieter scrollbars */
+.sidebar { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sidebar:hover { scrollbar-color: color-mix(in srgb, var(--ink) 20%, transparent) transparent; }
+.table-wrap, .rank-list, .cash-breakdown-scroll, .partner-table {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 20%, transparent) transparent;
+}
+
+/* Tables: translucent body, frosted sticky header, soft zebra rows */
+.table-wrap, .partner-table {
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass-fill-soft);
+}
+.table-wrap th, .partner-table th {
+  background: var(--head-fill);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: var(--ink-2);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.table-wrap td, .partner-table td { background: transparent; border-color: var(--glass-hairline); }
+.table-wrap tbody tr:nth-child(even) td,
+.partner-table tbody tr:nth-child(even) td,
+.progress-table tbody tr:nth-child(even) { background: var(--row-alt); }
+.table-wrap tbody tr:hover td,
+.partner-table tbody tr:hover td { background: var(--row-hover); }
+.source-coverage-table tbody th { background: var(--head-fill); }
+.source-coverage-table tbody tr:nth-child(even) > * { background: var(--row-alt); }
+.source-coverage-table tbody tr:nth-child(even) > th { background: var(--head-fill); }
+.source-coverage-table tbody tr:hover > * { background: var(--row-hover); }
+.source-coverage-table thead th:last-child,
+.source-coverage-table tbody td:last-child { border-inline-start-color: var(--glass-hairline); }
+.example-totals tr:last-child { background: var(--row-alt); }
+.heat-0 { background: var(--row-alt); }
+
+/* Horizontal bars (cluster, state, age-sex, county ranking, cash breakdowns) */
+.bar, .cash-breakdown-bar, .overview-kpi-track { background: var(--bar-track); border-radius: 999px; }
+.bar b, .cash-breakdown-bar i, .overview-kpi-track > span { border-radius: 999px; background: var(--bar-fill); }
+.age-sex .chart-row:nth-child(odd) .bar b { background: var(--male); }
+.age-sex .chart-row:nth-child(even) .bar b { background: var(--female); }
+.funding-track { background: var(--bar-track); }
+
+/* Column charts: priority rank, severity, agencies by month, cash by month */
+.planning-column i {
+  border-radius: 10px 10px 3px 3px;
+  background: var(--col-fill);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--series-1) 22%, transparent);
+}
+.planning-columns li:hover i, .planning-columns li:focus-visible i { background: var(--series-1); }
+.planning-rank.severity li[data-level="3"] i { background: linear-gradient(180deg, color-mix(in srgb, var(--sev-3), white 20%), var(--sev-3)); box-shadow: 0 6px 14px color-mix(in srgb, var(--sev-3) 25%, transparent); }
+.planning-rank.severity li[data-level="4"] i { background: linear-gradient(180deg, color-mix(in srgb, var(--sev-4), white 20%), var(--sev-4)); box-shadow: 0 6px 14px color-mix(in srgb, var(--sev-4) 25%, transparent); }
+.planning-rank.severity li[data-level="5"] i { background: linear-gradient(180deg, color-mix(in srgb, var(--sev-5), white 18%), var(--sev-5)); box-shadow: 0 6px 14px color-mix(in srgb, var(--sev-5) 25%, transparent); }
+.planning-columns::before { border-bottom-color: var(--glass-hairline); }
+.agency-bar-track { border-bottom-color: var(--glass-hairline); }
+.agency-bar-track i::before {
+  border-radius: 9px 9px 3px 3px;
+  background: var(--col-fill);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--series-1) 20%, transparent);
+}
+.planning-chart-tip {
+  color: var(--ink);
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(18, 38, 82, 0.14);
+}
+
+/* Reach vs prioritized by state */
+.planning-state-axis { background: var(--head-fill); border-radius: 12px; }
+.planning-states li { border-bottom-color: var(--glass-hairline); }
+.planning-states li:nth-child(even) { background: var(--row-alt); }
+.planning-states li:hover { background: var(--row-hover); }
+.planning-state-mark i { height: 0.6rem; border-radius: 999px; background: var(--bar-fill); }
+.planning-state-mark.prioritized i { background: color-mix(in srgb, var(--ramp-3) 85%, transparent); }
+.planning-legend i { border-radius: 50%; background: var(--series-1); }
+
+/* Maps */
+.map-frame {
+  border-color: var(--glass-edge);
+  border-radius: 18px;
+  background: var(--glass-fill-soft);
+}
+.map { border-radius: 18px 18px 0 0; }
+.map-footer { border-top-color: var(--glass-hairline); }
+.map-zoom {
+  border-color: var(--glass-edge);
+  border-radius: 14px;
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+.map-zoom .button { background: transparent; border-color: transparent; }
+.map-zoom .button + .button { border-top-color: var(--glass-hairline); }
+.map-zoom .button:hover { background: var(--row-hover); }
+
+/* Floating layers: tooltips and filter popovers */
+.map-tooltip, .trend-tooltip, .facet-panel {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(18, 38, 82, 0.16);
+}
+.trend-tooltip > strong { border-bottom-color: var(--glass-hairline); }
+.facet-panel input[type="search"] { background: var(--glass-fill-strong); }
+
+/* Tiles and inset panels inside cards */
+.cash-metrics .metric, .agency-type-tile, .source-stream, .method-formula, .progress-placeholder span {
+  background: var(--glass-fill-soft);
+  border-color: var(--glass-edge);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.cash-metrics .metric { border-radius: 16px; }
+.cash-metrics .metric strong { font-family: var(--font-display); }
+.agency-type-tile, .source-stream { border-radius: 14px; }
+.cluster-card:hover { background: var(--glass-fill-strong); border-color: var(--glass-edge); }
+.cluster-symbol { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* Segmented tabs (People reached / Partner presence, Summary / Cluster maps …) */
+.card-header .tabs, .partner-mode .tabs {
+  background: var(--glass-fill-soft);
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+.card-header .tabs button.active, .tabs button.active {
+  background: var(--glass-fill-strong);
+  color: var(--ink);
+  border-color: var(--glass-edge);
+  box-shadow: 0 3px 10px rgba(18, 38, 82, 0.08);
+}
+.tabs button { background: transparent; border-color: transparent; border-radius: 9px; }
+.tabs button:hover { background: var(--glass-fill-strong); border-color: transparent; }
+
+/* Status chips */
+.status { border-radius: 999px; padding-inline: 10px; }
+
+
+/* =====================================================================
+   Colour layer: one colour per cluster, accents for KPIs, dials and nav
+   ===================================================================== */
+:root, :root[data-theme="light"] {
+  --cl-cccm: #0F8B8D;
+  --cl-education: #7A5AF8;
+  --cl-fsl: #3F9142;
+  --cl-health: #E04F5F;
+  --cl-nutrition: #E8862A;
+  --cl-protection: #2E6FE0;
+  --cl-snfi: #B0682E;
+  --cl-wash: #1AA3D9;
+  --cl-logistics: #64748B;
+  --cl-mpca: #C2417A;
+  --cl-clusters: var(--accent);
+
+  --k1: #2E6FE0;  --k1-fig: #8FB6FF;
+  --k2: #0F9A9C;  --k2-fig: #6FE3DC;
+  --k3: #7A5AF8;  --k3-fig: #C8B8FF;
+  --k4: #E08A1E;  --k4-fig: #F4B877;
+
+  --nav-overview: #2E6FE0;
+  --nav-geography: #0F8B8D;
+  --nav-3w: #7A5AF8;
+  --nav-trends: #1AA3D9;
+  --nav-clusters: #4F5BD5;
+  --nav-cash: #3F9142;
+  --nav-fts: #E08A1E;
+  --nav-indicators: #C2417A;
+  --nav-methodology: #64748B;
+  --nav-sources: #0E8FB0;
+  --nav-reconciliation: #9146D9;
+}
+:root[data-theme="dark"] {
+  --cl-cccm: #2DC3C5;
+  --cl-education: #A48BFF;
+  --cl-fsl: #6CC36F;
+  --cl-health: #FF7A88;
+  --cl-nutrition: #FFB061;
+  --cl-protection: #6E9FFF;
+  --cl-snfi: #E09A5C;
+  --cl-wash: #4FC6F0;
+  --cl-logistics: #94A3B8;
+  --cl-mpca: #F07AAE;
+
+  --k1: #6E9FFF; --k2: #2DC3C5; --k3: #A48BFF; --k4: #FFB061;
+
+  --nav-overview: #6E9FFF;
+  --nav-geography: #2DC3C5;
+  --nav-3w: #A48BFF;
+  --nav-trends: #4FC6F0;
+  --nav-clusters: #8C95F2;
+  --nav-cash: #6CC36F;
+  --nav-fts: #FFB061;
+  --nav-indicators: #F07AAE;
+  --nav-methodology: #A7B3C6;
+  --nav-sources: #45C3E0;
+  --nav-reconciliation: #C08BF5;
+}
+
+/* Cluster icons drawn in their cluster's colour */
+img.cl-img {
+  filter: none !important;
+  object-position: -9999px 0;
+  background: var(--cl);
+  -webkit-mask: var(--cl-icon) center / contain no-repeat;
+  mask: var(--cl-icon) center / contain no-repeat;
+}
+
+/* Cluster chips */
+.cluster-filter button.cl-tint .cluster-symbol { background: color-mix(in srgb, var(--cl) 14%, transparent); }
+.cluster-filter button.cl-tint:hover { background: color-mix(in srgb, var(--cl) 8%, var(--glass-fill-strong)); border-color: color-mix(in srgb, var(--cl) 25%, transparent); }
+.cluster-filter button.cl-tint[aria-pressed=true] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--cl) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cl) 45%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--cl) 16%, transparent);
+}
+.cluster-filter button.cl-tint[aria-pressed=true] .cluster-symbol { background: color-mix(in srgb, var(--cl) 24%, transparent); }
+.cluster-filter button.cl-tint[aria-pressed=true] .tile-figure { color: color-mix(in srgb, var(--cl) 78%, var(--ink)); }
+.cluster-links a.cl-tint.active { background: color-mix(in srgb, var(--cl) 14%, transparent); border-color: color-mix(in srgb, var(--cl) 45%, transparent); color: var(--ink); }
+
+/* Cluster cards: colour strip, tinted icon, coloured progress */
+.cluster-card.cl-tint { position: relative; overflow: hidden; }
+.cluster-card.cl-tint::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cl), color-mix(in srgb, var(--cl), white 40%));
+}
+.cluster-card.cl-tint .cluster-symbol { background: color-mix(in srgb, var(--cl) 14%, transparent); }
+.cluster-card.cl-tint .cluster-card-head span:last-child { color: var(--cl); }
+.cluster-card.cl-tint:hover { border-color: color-mix(in srgb, var(--cl) 40%, transparent); box-shadow: 0 10px 26px color-mix(in srgb, var(--cl) 16%, transparent); }
+
+/* Bars and rows that belong to one cluster (or cash sector) take its colour */
+.cl-tint .bar, .cl-tint .cash-breakdown-bar, tr.cl-tint .planning-coverage-track { background: color-mix(in srgb, var(--cl) 13%, transparent); }
+.cl-tint .bar b, .cl-tint .cash-breakdown-bar i, tr.cl-tint .planning-coverage-track i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cl), white 30%), var(--cl));
+}
+tr.cl-tint .planning-coverage strong { color: color-mix(in srgb, var(--cl) 80%, var(--ink)); }
+
+/* Cluster tags in tables */
+.cluster-tag.cl-tint {
+  background: color-mix(in srgb, var(--cl) 13%, transparent);
+  color: color-mix(in srgb, var(--cl) 72%, var(--ink));
+}
+
+/* KPI tiles: a coloured edge and tinted figure, cycling through four accents */
+:is(.metrics, .cash-metrics) > .metric { position: relative; overflow: hidden; }
+:is(.metrics, .cash-metrics) > .metric:nth-child(4n+1) { --kpi: var(--k1); }
+:is(.metrics, .cash-metrics) > .metric:nth-child(4n+2) { --kpi: var(--k2); }
+:is(.metrics, .cash-metrics) > .metric:nth-child(4n+3) { --kpi: var(--k3); }
+:is(.metrics, .cash-metrics) > .metric:nth-child(4n+4) { --kpi: var(--k4); }
+:is(.metrics, .cash-metrics) > .metric::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--kpi);
+}
+:is(.metrics, .cash-metrics) > .metric strong { color: color-mix(in srgb, var(--kpi) 72%, var(--ink)); }
+
+/* Overview dials: teal for counties, violet for clusters (reach stays blue, funding amber) */
+.dial[data-dial="counties"] { --c: var(--k2); }
+.dial[data-dial="counties"] .dial-fig { color: var(--k2-fig); }
+.dial[data-dial="clusters"] { --c: var(--k3); }
+.dial[data-dial="clusters"] .dial-fig { color: var(--k3-fig); }
+
+/* Navigation icons in colour */
+.nav-icon {
+  filter: none;
+  object-position: -9999px 0;
+  background: var(--nav-c, var(--ink-2));
+  -webkit-mask: var(--nav-i) center / contain no-repeat;
+  mask: var(--nav-i) center / contain no-repeat;
+}
+.nav a[data-page=""] { --nav-c: var(--nav-overview); --nav-i: url("icons/overview.svg"); }
+.nav a[data-page="geography"] { --nav-c: var(--nav-geography); --nav-i: url("icons/geography.svg"); }
+.nav a[data-page="partners"] { --nav-c: var(--nav-3w); --nav-i: url("icons/3w.svg"); }
+.nav a[data-page="trends"] { --nav-c: var(--nav-trends); --nav-i: url("icons/trends.svg"); }
+.nav a[data-page="clusters"] { --nav-c: var(--nav-clusters); --nav-i: url("icons/clusters.svg"); }
+.nav a[data-page="cash"] { --nav-c: var(--nav-cash); --nav-i: url("icons/cash.svg"); }
+.nav a[data-page="funding"] { --nav-c: var(--nav-fts); --nav-i: url("icons/funding.svg"); }
+.nav a[data-page="indicators"] { --nav-c: var(--nav-indicators); --nav-i: url("icons/methodology.svg"); }
+.nav a[data-page="methodology"] { --nav-c: var(--nav-methodology); --nav-i: url("icons/methodology.svg"); }
+.nav a[data-page="sources"] { --nav-c: var(--nav-sources); --nav-i: url("icons/sources.svg"); }
+.nav a[data-page="reconciliation"] { --nav-c: var(--nav-reconciliation); --nav-i: url("icons/reconciliation.svg"); }
+.nav a.active { box-shadow: inset 3px 0 0 var(--nav-c), 0 4px 14px rgba(18, 38, 82, 0.08); }

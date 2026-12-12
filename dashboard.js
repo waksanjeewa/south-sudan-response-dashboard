@@ -345,7 +345,7 @@ function scopeFilters({partnersPage=false, organizationOptions=[], range=null, c
 
 function clusterFilters(current, partnersPage=false, totals=null) {
   return `<div class="cluster-filter" role="group" aria-label="${partnersPage?"3W":"Reach"} cluster filters">${["",...data.clusters.filter(c=>partnersPage||c!=="Logistics")].map(cluster =>
-    `<button data-action="cluster" data-value="${escape(cluster)}" aria-pressed="${cluster ? current.includes(cluster) : !current.length}"><span class="cluster-symbol">${cluster?clusterIcon(cluster):'<img alt="" src="./icons/clusters.svg">'}</span><strong>${escape(cluster==="SNFI"&&partnersPage?"S/NFI":cluster || "All clusters")}</strong>${totals? `<span class="tile-figure">${fmt(totals.get(cluster))}</span>`:""}</button>`
+    `<button data-action="cluster" data-value="${escape(cluster)}" aria-pressed="${cluster ? current.includes(cluster) : !current.length}"><span class="cluster-symbol">${cluster?clusterIcon(cluster):'<img alt="" src="./icons/clusters.svg">'}</span><strong>${escape(cluster==="SNFI"&&partnersPage?"S/NFI":cluster || "All clusters")}</strong>${totals? `<span class="tile-figure" data-count="${totals.get(cluster) ?? ""}" data-format="int">${fmt(totals.get(cluster))}</span>`:""}</button>`
   ).join("")}</div>`;
 }
 
@@ -540,7 +540,7 @@ function rankBars(field, levels, counties, reached) {
 }
 function rankChart(heading, bars, maximum) {
   const scale=[0,25,50,75,100].map(tick=>`<span style="--tick:${tick}%">${chartNumber.format(maximum*tick/100)}</span>`).join("");
-  return `<section class="card planning-rank">
+  return `<section class="card planning-rank${/severity/i.test(heading) ? " severity" : ""}">
     <h2>${heading}</h2>
     <p class="subtle">People reached</p>
     <div class="planning-plot">
@@ -549,7 +549,7 @@ function rankChart(heading, bars, maximum) {
         ${bars.map(([level,value,count])=>{
           const reach=value===null?"Reach unavailable":fmt(value)+" people reached";
           const locations=`${count} ${count===1?"county":"counties"}`;
-          return `<li tabindex="0" aria-label="${level}. ${reach}. ${locations}.">
+          return `<li tabindex="0" data-level="${escape(level)}" aria-label="${level}. ${reach}. ${locations}.">
             <span class="planning-column" style="--bar-height:${(value??0)/maximum*100}%"><strong>${value===null?"—":chartNumber.format(value)}</strong><i aria-hidden="true"></i></span>
             <span class="planning-level">${level}</span>
             <span class="planning-chart-tip" aria-hidden="true">${reach}<br>${locations}</span>
@@ -709,6 +709,131 @@ function overviewKeyFigures(reachLabel, scoped, ranked, active, clusterTotals) {
     </div>`;
 }
 
+/* Frosted-glass Overview hero: dials for reach, county coverage, clusters and FTS funding. */
+const compactUsd = value => value == null || !Number.isFinite(value) ? "—" :
+  value >= 1e9 ? `$${(value/1e9).toFixed(2)}B` : `$${(value/1e6).toFixed(1)}M`;
+const countSpan = (value, format, text) =>
+  `<span data-count="${value ?? ""}" data-format="${format}">${escape(text)}</span>`;
+function dialMarkup({id, pct, aria, classes = "", style = "", core}) {
+  const p = pct == null || !Number.isFinite(pct) ? 0 : Math.max(0, Math.min(100, pct));
+  return `<div class="dial ${classes}" role="img" aria-label="${escape(aria)}" data-dial="${id}" data-pct="${p}"
+    style="--p:${p};${style}"${pct == null ? " data-empty" : ""}><div class="dial-well"></div><div class="dial-core">${core}</div></div>`;
+}
+function miniDial(dial, caption, detail) {
+  return `<div class="ov-mini">${dial}<div class="ov-mini-cap"><strong>${escape(caption)}</strong><span>${escape(detail)}</span></div></div>`;
+}
+function overviewHero(title, description, status, reachLabel, scoped, ranked, active, clusterTotals) {
+  const locations = new Set(features.map(feature => feature.key).filter(key => key && locationMatches(key)));
+  const reachedLocations = ranked.filter(([, amount]) => amount > 0).map(([key]) => key);
+  const reached = scoped.length ? sum(scoped.map(row => row[3])) : null;
+  const target = overviewTarget(active, new Set([...locations, ...reachedLocations]));
+  const share = target > 0 && reached !== null ? reached / target : null;
+  const prioritized = filters.year === 2026;
+  const targetName = prioritized ? "prioritized target" : "annual HPC target";
+  const targetStatus = active.length > 1 ? "Select one cluster or All clusters for a target."
+    : target === 0 ? `No people ${prioritized ? "prioritized" : "targeted"} in this selection.`
+    : prioritized && overviewPlanning.state === "loading" && connection.configured ? "Loading prioritized target…"
+    : `${filters.year} ${targetName} unavailable for this selection.`;
+  const targetDetail = target > 0 ? prioritized ? `of ${fmt(target)} prioritized` : `of ${fmt(target)} annual HPC target` : targetStatus;
+  const covered = scoped.length ? reachedLocations.filter(key => locations.has(key)).length : null;
+  const pool = data.clusters.filter(name => name !== "Logistics" && matches(active, name));
+  const available = pool.filter(name => clusterTotals.has(name));
+
+  progressRequest("funding");
+  const funding = progressResults.get("funding");
+  const plan = funding?.value?.plans?.find(item => item.year === filters.year);
+  const fundShare = plan && plan.requirements > 0 && plan.funded >= 0 ? plan.funded / plan.requirements : null;
+
+  const big = dialMarkup({
+    id: "reach", classes: "dial-lg", pct: share == null ? null : share * 100,
+    aria: share == null ? `${fmt(reached)} ${reachLabel.toLowerCase()}. ${targetDetail}`
+      : `${percent.format(share)} of the ${targetName} reached: ${fmt(reached)} ${targetDetail}`,
+    core: `<div class="dial-label">${escape(reachLabel)}</div>` +
+      (share == null
+        ? `<div class="dial-fig dial-fig-only">${countSpan(reached, "int", fmt(reached))}</div>`
+        : `<div class="dial-fig">${countSpan(share, "pct", percent.format(share))}</div>
+           <div class="dial-num">${countSpan(reached, "int", fmt(reached))}</div>`) +
+      `<div class="dial-rule"></div><div class="dial-sub">${escape(targetDetail)}</div>`,
+  });
+  const counties = miniDial(dialMarkup({
+    id: "counties", pct: covered != null && locations.size ? covered / locations.size * 100 : null,
+    aria: `${fmt(covered)} of ${fmt(locations.size)} counties with reported reach`,
+    core: `<div class="dial-fig">${countSpan(covered, "int", fmt(covered))}</div><div class="dial-sub">of ${fmt(locations.size)} counties</div>`,
+  }), "Counties with reported reach", covered != null && covered === locations.size ? "Full county coverage" : areaLabel());
+  const clusters = miniDial(dialMarkup({
+    id: "clusters", classes: "dial-seg", style: `--segs:${Math.max(pool.length, 1)}`,
+    pct: pool.length ? available.length / pool.length * 100 : null,
+    aria: `${available.length} of ${pool.length} reach clusters available`,
+    core: `<div class="dial-fig">${countSpan(available.length || null, "int", available.length ? fmt(available.length) : "—")}</div><div class="dial-sub">of ${fmt(pool.length)} clusters</div>`,
+  }), "Reach clusters available", "One ring segment per cluster");
+  const fundingState = plan ? "" : !funding ? "Loading FTS…" : "FTS unavailable";
+  const money = miniDial(dialMarkup({
+    id: "funding", classes: "dial-money", pct: fundShare == null ? null : fundShare * 100,
+    aria: fundShare == null ? `FTS funding: ${fundingState || "requirements unavailable"}`
+      : `${percent.format(fundShare)} of ${filters.year} plan requirements funded: ${compactUsd(plan.funded)} of ${compactUsd(plan.requirements)}`,
+    core: fundShare == null
+      ? `<div class="dial-fig">—</div><div class="dial-sub">${escape(fundingState || "No requirements")}</div>`
+      : `<div class="dial-fig">${countSpan(fundShare, "pct", percent.format(fundShare))}</div>
+         <div class="dial-sub">${countSpan(plan.funded, "usd", compactUsd(plan.funded))} of ${compactUsd(plan.requirements)}</div>`,
+  }), "FTS funding received", `${filters.year} plan · national`);
+
+  return `<section class="ov-hero" aria-labelledby="ov-title">
+    <button type="button" class="ov-replay" data-action="replay-dials" aria-label="Replay animation" title="Replay animation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <div class="ov-hero-text">
+      <div>
+        <div class="ov-eyebrow">Overview</div>
+        <div class="titleline"><h1 id="ov-title">${escape(title)}</h1>${status}</div>
+        <p class="description">${escape(description)}</p>
+      </div>
+      <div class="ov-minis">${counties}${clusters}${money}</div>
+    </div>
+    <div class="ov-hero-main">${big}</div>
+  </section>`;
+}
+
+const dialMemory = new Map();
+let dialRun = 0;
+function playDials(force = false) {
+  const run = ++dialRun;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const formats = {int: value => fmt(Math.round(value)), pct: value => percent.format(value), usd: compactUsd};
+  const numeric = element => element.dataset.count !== "" && Number.isFinite(Number(element.dataset.count));
+  const items = [];
+  const consider = (id, counts, dial, pct, delay) => {
+    const key = `${pct}|${counts.map(element => element.dataset.count).join("|")}`;
+    const changed = force || dialMemory.get(id) !== key;
+    dialMemory.set(id, key);
+    if (changed && !reduce) items.push({dial, pct, counts, delay});
+  };
+  main.querySelectorAll(".dial[data-dial]").forEach((dial, index) =>
+    consider(dial.dataset.dial, [...dial.querySelectorAll("[data-count]")].filter(numeric), dial, Number(dial.dataset.pct), index * 150));
+  main.querySelectorAll(".cluster-filter .tile-figure[data-count]").forEach((figure, index) => {
+    if (numeric(figure)) consider(`chip-${index}`, [figure], null, 0, 260 + index * 60);
+  });
+  if (!items.length) return;
+  const duration = 1600;
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  const paint = (item, t) => {
+    const k = ease(t);
+    if (item.dial) item.dial.style.setProperty("--p", item.pct * k);
+    for (const element of item.counts) element.textContent = formats[element.dataset.format](Number(element.dataset.count) * k);
+  };
+  items.forEach(item => paint(item, 0));
+  const start = performance.now();
+  const frame = now => {
+    if (run !== dialRun) return;
+    let running = false;
+    for (const item of items) {
+      const t = Math.min(1, Math.max(0, (now - start - item.delay) / duration));
+      paint(item, t);
+      if (t < 1) running = true;
+    }
+    if (running) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 function renderReach(page, cluster = "") {
   const active = reachClusters(cluster);
   const rows = reachRows(filters.period,active);
@@ -762,16 +887,19 @@ function renderReach(page, cluster = "") {
     }
   }
   const overview = !page && !cluster;
-  const metrics = overview ? overviewKeyFigures(reachLabel,scoped,ranked,active,clusterTotals) :
+  const metrics = overview ? "" :
     metric(scoped.length?fmt(sum(scoped.map(row=>row[3]))):"—",reachLabel) +
     metric(scoped.length?fmt(new Set(scoped.filter(row=>row[3]>0).map(row=>row[1])).size):"—","Counties with reported reach") +
     (active.length?"":metric((calculations.get(filters.year)?.coverage[filters.period]?.length)||"—","Reach clusters available"));
-  main.innerHTML = top(title, `${area} · Cumulative through ${titleMonth(filters.period)}`, metrics,
-    liveStatusBadge(status),overview ? "overview-key-figures" : "") +
+  const heading = `${area} · Cumulative through ${titleMonth(filters.period)}`;
+  main.innerHTML = (overview
+    ? overviewHero(title, heading, liveStatusBadge(status), reachLabel, scoped, ranked, active, clusterTotals)
+    : top(title, heading, metrics, liveStatusBadge(status))) +
     scopeFilters({clusters:active}) +
     (cluster ? clusterLinks(cluster) : clusterFilters(active,false,page===""?clusterTotals:null)) + coverageNotice + layout +
     (cluster?`<div class="full">${card("Cluster reporting", clusterDetails(cluster))}</div>`:"");
   setupMap(mapValues, layerPresence, reachLabel.toLowerCase());
+  if (overview) playDials();
 }
 function selectedReachNote(clusters, period) {
   const available = calculations.get(Math.floor(period/100))?.coverage[period] || [];
@@ -1413,7 +1541,7 @@ function progressRequest(page, force = false) {
     progressResults.set(page, {value:previous?.value, checked:Date.now(), failed:true});
   }).finally(() => {
     progressPending.delete(page);
-    if (route().page === page) render();
+    if (route().page === page || (page === "funding" && route().page === "")) render();
   });
 }
 
@@ -2058,6 +2186,34 @@ function renderCash() {
   });
 }
 
+/* Colour layer: tag cluster icons, rows and bars with each cluster's colour (palette in glass.css). */
+const colourSlugs = new Set(["cccm","education","fsl","health","nutrition","protection","snfi","wash","logistics","clusters"]);
+const colourNames = new Map([
+  ["cccm","cccm"],["camp coordination and camp management","cccm"],["education","education"],["fsl","fsl"],
+  ["food security","fsl"],["food security and livelihoods","fsl"],["health","health"],["nutrition","nutrition"],
+  ["protection","protection"],["snfi","snfi"],["s/nfi","snfi"],["shelter and non-food items","snfi"],["wash","wash"],
+  ["water, sanitation and hygiene","wash"],["logistics","logistics"],["mpca","mpca"],
+]);
+function colourize(root = main) {
+  for (const img of root.querySelectorAll('img[src*="icons/"]:not(.nav-icon)')) {
+    const source = img.getAttribute("src");
+    const slug = source.match(/icons\/([^/.]+)\.svg/)?.[1];
+    if (!colourSlugs.has(slug)) continue;
+    img.classList.add("cl-img");
+    img.style.setProperty("--cl-icon", `url("${source}")`);
+    img.style.setProperty("--cl", `var(--cl-${slug})`);
+    const owner = img.closest(".cluster-filter button, .cluster-card, .cluster-tag, .cluster-links a, .matrix-cluster-icon, tr, li") || img.parentElement;
+    owner.style.setProperty("--cl", `var(--cl-${slug})`);
+    owner.classList.add("cl-tint");
+  }
+  for (const label of root.querySelectorAll(".chart-row > span:first-child, .cash-breakdown-list li > span:first-child")) {
+    const slug = colourNames.get(label.textContent.trim().toLowerCase());
+    if (!slug) continue;
+    label.parentElement.style.setProperty("--cl", `var(--cl-${slug})`);
+    label.parentElement.classList.add("cl-tint");
+  }
+}
+
 function render() {
   if (!data) return;
   const active=document.activeElement;
@@ -2097,6 +2253,7 @@ function render() {
   else if (page==="indicators") renderIndicators();
   else if (page==="clusters" && !cluster) renderClusters();
   else renderReach(page,cluster);
+  colourize();
   if (focusedPanel) {
     const panel=[...main.querySelectorAll("details[data-filter-panel]")].find(item=>item.dataset.filterPanel===focusedPanel);
     panel?.firstElementChild?.focus({preventScroll:true});
@@ -2373,6 +2530,7 @@ document.addEventListener("click",event=>{
   const target=event.target.closest("[data-action]");
   if (!target) return;
   const action=target.dataset.action,value=target.dataset.value;
+  if(action==="replay-dials") { playDials(true); return; }
   if(action==="download") { download(); return; }
   if(action==="download-live") {
     const audit = audits.get(filters.year)?.live;
