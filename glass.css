@@ -660,51 +660,196 @@ tr.cl-tint .planning-coverage strong { color: color-mix(in srgb, var(--cl) 80%, 
 .nav a.active { box-shadow: inset 3px 0 0 var(--nav-c), 0 4px 14px rgba(18, 38, 82, 0.08); }
 
 /* =====================================================================
-   Entrance animation: added to <main> for ~2s when a page opens or a
-   filter changes (see animateEntrance in dashboard.js)
+   Entrance animation, per card: dashboard.js marks cards, tiles and the
+   chip bar with .reveal-wait, then swaps it for .in-view the first time
+   each one scrolls into view (page open, filter or cluster change)
    ===================================================================== */
 @keyframes grow-x { from { scale: 0 1; } }
 @keyframes grow-y { from { scale: 1 0; } }
-@keyframes rise-in { from { opacity: 0; translate: 0 8px; } }
-.page-enter :is(.bar b, .cash-breakdown-bar i, .planning-coverage-track i, .planning-state-mark i, .overview-kpi-track > span) {
+@keyframes rise-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes reveal-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+:root { --enter-ease: cubic-bezier(.25, 1, .5, 1); }
+
+/* Waiting out of sight: start state of each animation */
+.reveal-wait:is(.card, .metric, .cluster-card, .head, .cluster-filter) { opacity: 0; translate: 0 10px; }
+.reveal-wait :is(.bar b, .cash-breakdown-bar i, .planning-coverage-track i, .planning-state-mark i, .overview-kpi-track > span, .age-pyramid-track i) { scale: 0 1; }
+.reveal-wait :is(.planning-column i, .agency-bar-track i) { scale: 1 0; }
+.reveal-wait .trend-plot .chart-canvas { clip-path: inset(0 100% 0 0); }
+
+/* In view: play */
+.in-view:is(.card, .metric, .cluster-card, .head, .cluster-filter) { animation: rise-in .5s ease-out both; }
+.in-view.cluster-card:nth-child(3n+2) { animation-delay: .06s; }
+.in-view.cluster-card:nth-child(3n+3) { animation-delay: .12s; }
+.in-view :is(.bar b, .cash-breakdown-bar i, .planning-coverage-track i, .planning-state-mark i, .overview-kpi-track > span) {
   transform-origin: left center;
-  animation: grow-x 1.1s cubic-bezier(.25, 1, .5, 1) both;
+  animation: grow-x 1.1s var(--enter-ease) .1s both;
 }
-.page-enter .age-pyramid-male .age-pyramid-track i { transform-origin: right center; animation: grow-x 1.1s cubic-bezier(.25, 1, .5, 1) both; }
-.page-enter .age-pyramid-female .age-pyramid-track i { transform-origin: left center; animation: grow-x 1.1s cubic-bezier(.25, 1, .5, 1) both; }
-.page-enter :is(.planning-column i, .agency-bar-track i) {
-  transform-origin: center bottom;
-  animation: grow-y 1.1s cubic-bezier(.25, 1, .5, 1) both;
-}
-.page-enter :is(.planning-columns li, .agency-bars li):nth-child(2) :is(i) { animation-delay: .05s; }
-.page-enter :is(.planning-columns li, .agency-bars li):nth-child(3) :is(i) { animation-delay: .10s; }
-.page-enter :is(.planning-columns li, .agency-bars li):nth-child(4) :is(i) { animation-delay: .15s; }
-.page-enter :is(.planning-columns li, .agency-bars li):nth-child(5) :is(i) { animation-delay: .20s; }
-.page-enter :is(.planning-columns li, .agency-bars li):nth-child(n+6) :is(i) { animation-delay: .25s; }
-.page-enter :is(.card, .metric, .cluster-card) { animation: rise-in .5s ease-out both; }
-.page-enter .cluster-card:nth-child(n+4) { animation-delay: .06s; }
-.page-enter .cluster-card:nth-child(n+7) { animation-delay: .12s; }
+.in-view .age-pyramid-male .age-pyramid-track i { transform-origin: right center; animation: grow-x 1.1s var(--enter-ease) .1s both; }
+.in-view .age-pyramid-female .age-pyramid-track i { transform-origin: left center; animation: grow-x 1.1s var(--enter-ease) .1s both; }
+.in-view :is(.planning-column i, .agency-bar-track i) { transform-origin: center bottom; animation: grow-y 1.1s var(--enter-ease) .1s both; }
+.in-view :is(.planning-columns li, .agency-bars li):nth-child(2) i { animation-delay: .15s; }
+.in-view :is(.planning-columns li, .agency-bars li):nth-child(3) i { animation-delay: .2s; }
+.in-view :is(.planning-columns li, .agency-bars li):nth-child(4) i { animation-delay: .25s; }
+.in-view :is(.planning-columns li, .agency-bars li):nth-child(5) i { animation-delay: .3s; }
+.in-view :is(.planning-columns li, .agency-bars li):nth-child(n+6) i { animation-delay: .35s; }
+
+/* Trends and FTS coverage: lines draw left to right, then the pinned tooltip and table rows */
+.in-view .trend-plot .chart-canvas { animation: reveal-x 1.6s cubic-bezier(.45, 0, .2, 1) .1s both; }
+.in-view .trend-plot .trend-tooltip { animation: rise-in .45s ease-out 1.45s both; }
+.in-view .chart-legend span { animation: rise-in .4s ease-out both; }
+.in-view .chart-legend span:nth-child(2) { animation-delay: .08s; }
+.in-view .chart-legend span:nth-child(3) { animation-delay: .16s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr { animation: rise-in .4s ease-out both; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(2) { animation-delay: .04s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(3) { animation-delay: .08s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(4) { animation-delay: .12s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(5) { animation-delay: .16s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(6) { animation-delay: .20s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(7) { animation-delay: .24s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(8) { animation-delay: .28s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(9) { animation-delay: .32s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(10) { animation-delay: .36s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(11) { animation-delay: .40s; }
+.in-view :is(.trend-latest, .trend-monthly) tbody tr:nth-child(n+12) { animation-delay: .44s; }
+
 @media (prefers-reduced-motion: reduce) {
-  .page-enter *, .page-enter { animation: none !important; }
+  .reveal-wait, .reveal-wait *, .in-view, .in-view * { animation: none !important; opacity: 1 !important; translate: none !important; scale: none !important; clip-path: none !important; }
 }
 
-/* Trends (and FTS coverage): lines draw in from left to right, then the pinned tooltip appears;
-   table rows rise in one after another while their figures count up */
-@keyframes reveal-x { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.page-enter .trend-plot .chart-canvas { animation: reveal-x 1.6s cubic-bezier(.45, 0, .2, 1) both; }
-.page-enter .trend-plot .trend-tooltip { animation: rise-in .45s ease-out 1.35s both; }
-.page-enter .chart-legend span { animation: rise-in .4s ease-out both; }
-.page-enter .chart-legend span:nth-child(2) { animation-delay: .08s; }
-.page-enter .chart-legend span:nth-child(3) { animation-delay: .16s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr { animation: rise-in .4s ease-out both; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(2) { animation-delay: .04s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(3) { animation-delay: .08s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(4) { animation-delay: .12s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(5) { animation-delay: .16s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(6) { animation-delay: .20s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(7) { animation-delay: .24s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(8) { animation-delay: .28s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(9) { animation-delay: .32s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(10) { animation-delay: .36s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(11) { animation-delay: .40s; }
-.page-enter :is(.trend-latest, .trend-monthly) tbody tr:nth-child(n+12) { animation-delay: .44s; }
+/* =====================================================================
+   Overview hero: collapses into a pinned bar while scrolling down
+   ===================================================================== */
+@keyframes hero-compact-in { from { opacity: .4; translate: 0 -6px; } }
+.ov-main-cap { display: none; }
+.ov-hero.is-compact {
+  position: sticky;
+  top: 10px;
+  z-index: 6;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--glass-fill-strong);
+  box-shadow: inset 0 1px 0 var(--glass-edge), 0 14px 32px rgba(18, 38, 82, 0.14);
+  animation: hero-compact-in .3s ease-out;
+}
+.ov-hero.is-compact .ov-hero-text { flex: 1 1 auto; flex-direction: row; align-items: center; gap: 18px; }
+.ov-hero.is-compact .ov-eyebrow,
+.ov-hero.is-compact .description,
+.ov-hero.is-compact .status,
+.ov-hero.is-compact .ov-replay,
+.ov-hero.is-compact .ov-mini-cap span,
+.ov-hero.is-compact :is(.dial-sub, .dial-label, .dial-rule, .dial-num) { display: none; }
+.ov-hero.is-compact .titleline { margin: 0; }
+.ov-hero.is-compact h1 { font-size: 1.15rem; line-height: 1.2; white-space: nowrap; }
+.ov-hero.is-compact .ov-minis { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 0 20px; }
+.ov-hero.is-compact .ov-mini { flex-direction: row; width: auto; gap: 8px; text-align: left; }
+.ov-hero.is-compact .ov-mini-cap strong { font-size: 12px; font-weight: 600; line-height: 1.25; max-width: 9.5em; }
+.ov-hero.is-compact .ov-hero-main { flex: 0 0 auto; align-items: center; gap: 8px; padding-left: 18px; border-left: 1px solid var(--glass-hairline); }
+.ov-hero.is-compact .ov-main-cap { display: block; }
+.ov-hero.is-compact .ov-main-cap strong { display: block; font-size: 12px; font-weight: 600; color: var(--ink); }
+.ov-hero.is-compact .ov-main-cap span { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ov-hero.is-compact .dial,
+.ov-hero.is-compact .dial-lg {
+  --g: 3px; --ring: 3px; --well: 7px; --core: 9px;
+  width: 58px;
+  height: 58px;
+  box-shadow: 3px 3px 8px var(--dial-shade), -3px -3px 7px var(--dial-light);
+}
+.ov-hero.is-compact .dial::after { display: none; }
+.ov-hero.is-compact .dial-core { padding: 0; box-shadow: 0 3px 8px rgba(7, 13, 28, 0.25); }
+.ov-hero.is-compact .dial-fig,
+.ov-hero.is-compact .dial-lg .dial-fig,
+.ov-hero.is-compact .dial-money .dial-fig { font-size: 11px; margin: 0; letter-spacing: -0.02em; }
+.ov-hero.is-compact .dial-well { box-shadow: inset 2px 2px 4px var(--dial-shade), inset -2px -2px 4px var(--dial-light); }
+@media (max-width: 900px) {
+  .ov-hero.is-compact .ov-mini-cap, .ov-hero.is-compact .titleline { display: none; }
+  .ov-hero.is-compact .ov-minis { justify-content: space-evenly; }
+}
+@media (max-width: 560px) {
+  .ov-hero.is-compact { padding: 8px 10px; gap: 8px; }
+  .ov-hero.is-compact .ov-main-cap { display: none; }
+  .ov-hero.is-compact .ov-hero-main { padding-left: 8px; }
+  .ov-hero.is-compact :is(.dial, .dial-lg) { width: 52px; height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { .ov-hero.is-compact { animation: none; } }
+
+/* =====================================================================
+   Data tables: small-caps headers, roomier rows, aligned figures,
+   percentage bars, change colours and cluster dots
+   ===================================================================== */
+.table-wrap table { border-collapse: separate; border-spacing: 0; }
+.table-wrap th {
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--glass-hairline);
+  vertical-align: bottom;
+}
+.table-wrap td { padding: 12px 14px; color: var(--ink-2); vertical-align: middle; }
+.table-wrap tbody td:first-child { font-weight: 600; color: var(--ink); }
+.table-wrap tbody tr { transition: background-color .15s ease; }
+.table-wrap tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.table-wrap tbody tr:last-child td { border-bottom: 0; }
+
+/* Figures */
+.table-wrap :is(th, td).is-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-wrap td.is-num { font-family: var(--font-display); font-weight: 600; color: var(--ink); }
+.table-wrap td.is-empty { color: var(--ink-3); font-weight: 500; }
+.table-wrap td.delta-up { color: var(--positive); }
+.table-wrap td.delta-down { color: var(--negative); }
+
+/* Percentages get a slim bar under the figure */
+.table-wrap td.is-pct { position: relative; padding-bottom: 18px; }
+.table-wrap td.is-pct::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  width: min(96px, calc(100% - 28px));
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--series-1) var(--pct), var(--bar-track) var(--pct));
+}
+.table-wrap tr.cl-tint td.is-pct::after,
+.table-wrap td.is-pct:has(~ td.cl-cell)::after { background: linear-gradient(90deg, var(--cl, var(--series-1)) var(--pct), var(--bar-track) var(--pct)); }
+.in-view .table-wrap td.is-pct::after { transform-origin: right center; animation: grow-x 1s var(--enter-ease) .2s both; }
+.reveal-wait .table-wrap td.is-pct::after { scale: 0 1; }
+
+/* Cluster names get their colour dot */
+.table-wrap td.cl-cell::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--cl);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cl) 18%, transparent);
+  vertical-align: 1px;
+}
+
+/* Planning table keeps its own coverage bar; tighten the cluster cell */
+.planning-table .planning-cluster-name { display: inline-flex; align-items: center; gap: 8px; }
+.planning-table .planning-coverage-track { height: 6px; border-radius: 999px; }
+.planning-table .planning-coverage-track i { border-radius: 999px; }
+
+/* "How the 5W works" explainer button, in the top bar beside Data sources */
+.top-actions .ov-explain {
+  margin-top: 0;
+  min-height: 44px;
+  padding: 5px 14px 5px 5px;
+  gap: 9px;
+  line-height: 1.15;
+  box-shadow: none;
+}
+.top-actions .ov-explain:hover { box-shadow: 0 8px 20px rgba(18, 38, 82, 0.12); }
+.top-actions .ov-explain-ic { width: 32px; height: 32px; }
+.top-actions .ov-explain small { font-size: 0.68rem; }
+@media (max-width: 1100px) {
+  .top-actions .ov-explain small { display: none; }
+}

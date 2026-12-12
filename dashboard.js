@@ -5,6 +5,7 @@ import {clusterExample, intersectoralExample} from "./method-examples.js?v=20261
 import {defaultReportingPeriod, jubaDay, reportingDeadline, reportingOpen} from "./reporting-calendar.js?v=1";
 import {setupShell, updateShell, uiIcon} from "./shell.js?v=6";
 import {historicalHpcTargets} from "./historical-hpc-targets.js?v=1";
+import {explainerButton} from "./explainer.js?v=20261212.2";
 
 const review = true;
 const main = document.getElementById("content");
@@ -777,7 +778,7 @@ function overviewHero(title, description, status, reachLabel, scoped, ranked, ac
          <div class="dial-sub">${countSpan(plan.funded, "usd", compactUsd(plan.funded))} of ${compactUsd(plan.requirements)}</div>`,
   }), "FTS funding received", `${filters.year} plan · national`);
 
-  return `<section class="ov-hero" aria-labelledby="ov-title">
+  return `<section class="ov-hero${heroCompact ? " is-compact" : ""}" aria-labelledby="ov-title">
     <button type="button" class="ov-replay" data-action="replay-dials" aria-label="Replay animation" title="Replay animation">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
     <div class="ov-hero-text">
@@ -788,9 +789,51 @@ function overviewHero(title, description, status, reachLabel, scoped, ranked, ac
       </div>
       <div class="ov-minis">${counties}${clusters}${money}</div>
     </div>
-    <div class="ov-hero-main">${big}</div>
+    <div class="ov-hero-main">${big}<div class="ov-main-cap"><strong>${escape(reachLabel)}</strong><span>${fmt(reached)}</span></div></div>
   </section>`;
 }
+
+/* Overview hero collapses into a pinned bar while scrolling down and expands at the top.
+   Collapsing shifts the scroll position by the height it saves, so the content does not jump. */
+let heroCompact = false;
+let heroLock = 0;
+let lastScrollY = window.scrollY;
+function setHeroCompact(compact) {
+  const hero = main.querySelector(".ov-hero");
+  if (!hero || compact === heroCompact) return;
+  const before = hero.offsetHeight;
+  heroCompact = compact;
+  hero.classList.toggle("is-compact", compact);
+  heroLock = performance.now() + 450;
+  if (compact) window.scrollBy(0, -Math.min(before - hero.offsetHeight, window.scrollY));
+  lastScrollY = window.scrollY;
+}
+const onOverview = () => route().page === "" && performance.now() >= heroLock;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY, down = y > lastScrollY;
+  lastScrollY = y;
+  if (!onOverview()) return;
+  if (!heroCompact && down && y > 40) setHeroCompact(true);
+  else if (heroCompact && !down && y < 24) setHeroCompact(false);
+}, {passive: true});
+window.addEventListener("wheel", event => {
+  if (heroCompact && event.deltaY < 0 && window.scrollY <= 0 && onOverview()) setHeroCompact(false);
+}, {passive: true});
+let touchStartY = null;
+window.addEventListener("touchstart", event => { touchStartY = event.touches[0]?.clientY ?? null; }, {passive: true});
+window.addEventListener("touchmove", event => {
+  const y = event.touches[0]?.clientY;
+  if (heroCompact && touchStartY !== null && y - touchStartY > 30 && window.scrollY <= 0 && onOverview()) setHeroCompact(false);
+}, {passive: true});
+window.addEventListener("keydown", event => {
+  if (heroCompact && ["Home", "PageUp", "ArrowUp"].includes(event.key) && window.scrollY <= 0 && onOverview()) setHeroCompact(false);
+});
+main.addEventListener("click", event => {
+  const hero = event.target.closest(".ov-hero.is-compact");
+  if (!hero || event.target.closest("a, button, select, input")) return;
+  setHeroCompact(false);
+  window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
 
 const dialMemory = new Map();
 let dialRun = 0;
@@ -2196,10 +2239,24 @@ function viewSignature(page, detail) {
   return JSON.stringify([page, detail, filters, page === "cash" ? cashFilterSignature() : ""], (key, value) =>
     /search|agency|indicatorHistory/i.test(key) ? undefined : value);
 }
-function countUpFigures() {
-  const run = ++figureRun;
-  const selector = ".metric strong, .cluster-card-value strong, .county-profile strong, .agency-donut-total strong, .planning-column strong, .agency-bar-track strong, .trend-latest td:last-child, .trend-monthly td:not(:first-child)";
-  const items = [...main.querySelectorAll(selector)].filter(element => !element.children.length).map(element => {
+/* Each card, KPI tile and chip bar waits out of sight and animates the first time it scrolls into view. */
+const revealUnits = ".head, .cluster-filter, .metric, .cluster-card, .card";
+const figureSelector = ".metric strong, .cluster-card-value strong, .county-profile strong, .agency-donut-total strong, .planning-column strong, .agency-bar-track strong, .trend-latest td:last-child, .trend-monthly td:not(:first-child)";
+let revealObserver = null;
+let revealedKeys = new Set();
+let revealActive = false;
+function unitKeys(units) {
+  const seen = new Map();
+  return units.map(unit => {
+    const label = unit.matches(".metric") ? unit.querySelector(":scope > span")?.textContent : unit.querySelector("h1, h2")?.textContent;
+    const base = `${unit.classList[0]}|${label || ""}`;
+    const count = seen.get(base) || 0;
+    seen.set(base, count + 1);
+    return `${base}|${count}`;
+  });
+}
+function figureItems(elements) {
+  return elements.filter(element => !element.children.length && !element.closest(".dial")).map(element => {
     const text = element.textContent;
     const match = text.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
     if (!match) return null;
@@ -2207,29 +2264,49 @@ function countUpFigures() {
     const format = new Intl.NumberFormat("en", {minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: match[2].includes(",")});
     return {element, text, before: match[1], after: match[3], value: Number(match[2].replace(/,/g, "")), format};
   }).filter(Boolean);
+}
+function paintFigures(items, t) {
+  const k = 1 - Math.pow(1 - t, 4);
+  for (const item of items) item.element.textContent = t >= 1 ? item.text : item.before + item.format.format(item.value * k) + item.after;
+}
+function countUp(items) {
   if (!items.length) return;
   const duration = 1400, start = performance.now();
-  const ease = t => 1 - Math.pow(1 - t, 4);
-  const paint = t => {
-    for (const item of items) item.element.textContent = t >= 1 ? item.text : item.before + item.format.format(item.value * ease(t)) + item.after;
-  };
-  paint(0);
   const frame = now => {
-    if (run !== figureRun) return;
+    if (!items[0].element.isConnected) return;
     const t = Math.min(1, (now - start) / duration);
-    paint(t);
+    paintFigures(items, t);
     if (t < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 }
-function animateEntrance() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  main.classList.remove("page-enter");
-  void main.offsetWidth;
-  main.classList.add("page-enter");
-  clearTimeout(entranceTimer);
-  entranceTimer = setTimeout(() => main.classList.remove("page-enter"), 2200);
-  countUpFigures();
+function animateEntrance(reset = true) {
+  revealObserver?.disconnect();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  if (reset) { revealedKeys = new Set(); revealActive = true; }
+  if (!revealActive) return;
+  const allUnits = [...main.querySelectorAll(revealUnits)];
+  const keys = new Map(unitKeys(allUnits).map((key, index) => [allUnits[index], key]));
+  const units = allUnits.filter(unit => !revealedKeys.has(keys.get(unit)));
+  const figures = new Map(units.map(unit => [unit, []]));
+  for (const item of figureItems([...main.querySelectorAll(figureSelector)])) figures.get(item.element.closest(revealUnits))?.push(item);
+  revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const unit = entry.target;
+      revealObserver.unobserve(unit);
+      revealedKeys.add(keys.get(unit));
+      unit.classList.remove("reveal-wait");
+      unit.classList.add("in-view");
+      countUp(figures.get(unit));
+      setTimeout(() => unit.classList.remove("in-view"), 2600);
+    }
+  }, {rootMargin: "0px 0px -8% 0px"});
+  for (const unit of units) {
+    unit.classList.add("reveal-wait");
+    paintFigures(figures.get(unit), 0);
+    revealObserver.observe(unit);
+  }
 }
 
 /* Colour layer: tag cluster icons, rows and bars with each cluster's colour (palette in glass.css). */
@@ -2239,7 +2316,55 @@ const colourNames = new Map([
   ["food security","fsl"],["food security and livelihoods","fsl"],["health","health"],["nutrition","nutrition"],
   ["protection","protection"],["snfi","snfi"],["s/nfi","snfi"],["shelter and non-food items","snfi"],["wash","wash"],
   ["water, sanitation and hygiene","wash"],["logistics","logistics"],["mpca","mpca"],
+  ["emergency shelter and non-food items","snfi"],["water, sanitation, and hygiene (wash)","wash"],
+  ["water, sanitation, and hygiene","wash"],["multi-purpose cash","mpca"],["multipurpose cash","mpca"],
+  ["camp coordination/camp management","cccm"],
 ]);
+/* Table styling helpers: mark numeric, percentage and change columns, and cluster names, for glass.css. */
+const numericCell = /^[+\-−]?(?:USD |SSP |\$)?\d[\d,]*(?:\.\d+)?\s?(?:%|[KMB])?(?: · .+)?$/;
+const labelNumber = /^(?:19|20)\d{2}(?:\d{2})?$/;
+function decorateTables(root) {
+  for (const table of root.querySelectorAll(".table-wrap table")) {
+    if (table.closest(".source-coverage-table, .matrix-table, .county-cluster-matrix") || table.dataset.styled) continue;
+    table.dataset.styled = "1";
+    const rows = [...table.tBodies[0]?.rows || []];
+    const headers = [...(table.tHead?.rows[0]?.cells || [])];
+    headers.forEach((header, index) => {
+      if (index === 0) return;
+      const cells = rows.map(row => row.cells[index]).filter(Boolean);
+      const texts = cells.map(cell => cell.textContent.trim()).filter(text => text && text !== "—");
+      if (!texts.length) return;
+      const numeric = texts.filter(text => numericCell.test(text) && !labelNumber.test(text));
+      if (numeric.length / texts.length < 0.6) return;
+      const percent = numeric.every(text => /%(?: · .+)?$/.test(text));
+      const delta = /change|difference/i.test(header.textContent);
+      header.classList.add("is-num");
+      for (const cell of cells) {
+        const text = cell.textContent.trim();
+        cell.classList.add("is-num");
+        if (text === "—" || !text) cell.classList.add("is-empty");
+        if (percent && !cell.children.length && numericCell.test(text)) {
+          cell.classList.add("is-pct");
+          cell.style.setProperty("--pct", `${Math.max(0, Math.min(100, parseFloat(text.replace(/,/g, ""))))}%`);
+        }
+        if (delta && /^\+\d/.test(text)) cell.classList.add("delta-up");
+        if (delta && /^[\-−]\d/.test(text)) cell.classList.add("delta-down");
+      }
+    });
+    for (const cell of table.querySelectorAll("tbody td")) {
+      if (cell.querySelector("img")) continue;
+      const slug = colourNames.get(cell.textContent.trim().toLowerCase());
+      if (slug) {
+        cell.classList.add("cl-cell");
+        cell.style.setProperty("--cl", `var(--cl-${slug})`);
+        if (cell.cellIndex === 0) {
+          cell.parentElement.style.setProperty("--cl", `var(--cl-${slug})`);
+          cell.parentElement.classList.add("cl-tint");
+        }
+      }
+    }
+  }
+}
 function colourize(root = main) {
   for (const img of root.querySelectorAll('img[src*="icons/"]:not(.nav-icon)')) {
     const source = img.getAttribute("src");
@@ -2252,6 +2377,7 @@ function colourize(root = main) {
     owner.style.setProperty("--cl", `var(--cl-${slug})`);
     owner.classList.add("cl-tint");
   }
+  decorateTables(root);
   for (const label of root.querySelectorAll(".chart-row > span:first-child, .cash-breakdown-list li > span:first-child")) {
     const slug = colourNames.get(label.textContent.trim().toLowerCase());
     if (!slug) continue;
@@ -2285,6 +2411,7 @@ function render() {
   previousPage=page;
   const signature=viewSignature(page,detail);
   viewEntering=signature!==lastViewSignature && !playback;
+  if (changedPage) heroCompact=false;
   lastViewSignature=signature;
   if (connection.configured) {
     const keys = new Set(activityInfoKeys(viewYear));
@@ -2303,7 +2430,7 @@ function render() {
   else if (page==="clusters" && !cluster) renderClusters();
   else renderReach(page,cluster);
   colourize();
-  if (viewEntering) animateEntrance();
+  animateEntrance(viewEntering);
   if (focusedPanel) {
     const panel=[...main.querySelectorAll("details[data-filter-panel]")].find(item=>item.dataset.filterPanel===focusedPanel);
     panel?.firstElementChild?.focus({preventScroll:true});
@@ -2664,6 +2791,7 @@ window.setInterval(()=>{
 },60000);
 try {
   setupShell(render);
+  document.querySelector("#top-actions a[href='#/sources']")?.insertAdjacentHTML("beforebegin", explainerButton());
   [data,features,connection]=await Promise.all([request("/api/metadata"),request("/counties.geojson").then(g=>g.features),request("/api/connection")]);
   const keys=new Map(Object.entries(data.locations).filter(([,location])=>location[1]).map(([key,location])=>[norm(location[1]),key]));
   keys.set("abyei",keys.get("abyeiadministrativearea"));

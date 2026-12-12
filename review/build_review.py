@@ -11,7 +11,7 @@ from pathlib import Path
 WEB = Path(__file__).resolve().parents[1] / "web"
 ASSETS = ("index.html", "styles.css", "tokens.css", "glass.css", "dashboard.js", "shell.js", "map.js",
           "cash.js", "reporting-calendar.js", "method-examples.js", "indicator-ytd.js",
-          "historical-hpc-targets.js", "counties.geojson", "assets", "icons")
+          "historical-hpc-targets.js", "explainer.js", "explainer-scenes.js", "counties.geojson", "assets", "icons")
 
 
 def replace(text: str, old: str, new: str) -> str:
